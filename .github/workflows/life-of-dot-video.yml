@@ -1,0 +1,102 @@
+name: Life of a Dot — Vertical Motion Graphics Render
+on:
+  push:
+    branches: ["feat/life-of-dot-video"]
+    paths:
+      - "projects/life-of-dot/**"
+      - ".github/workflows/life-of-dot-video.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: life-of-dot-render-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HF_DE_PARALLEL_ROUTER: "false"
+      HF_CAPTURE_PARALLEL_STREAM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Install FFmpeg from runner package cache
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
+      - name: Install pinned Arabic font
+        run: |
+          mkdir -p projects/life-of-dot/render/assets/fonts projects/life-of-dot/render/out
+          FONT_TGZ="$(npm pack @fontsource/noto-naskh-arabic@5.3.0 --pack-destination "$RUNNER_TEMP" --silent)"
+          mkdir -p "$RUNNER_TEMP/noto-font"
+          tar -xzf "$RUNNER_TEMP/$FONT_TGZ" -C "$RUNNER_TEMP/noto-font"
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-400-normal.woff2" projects/life-of-dot/render/assets/fonts/
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-700-normal.woff2" projects/life-of-dot/render/assets/fonts/
+          curl -fsSL https://raw.githubusercontent.com/notofonts/arabic/f1ba474be91d6a5d2cfcc4374bb03cc5f1011088/OFL.txt -o projects/life-of-dot/render/assets/fonts/OFL.txt
+      - name: Build deterministic 55-second composition
+        run: |
+          cp projects/life-of-dot/index.html projects/life-of-dot/render/index.html
+          npx --yes --package=hyperframes@0.10.29 hyperframes --version
+          npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
+          cd projects/life-of-dot/render
+          npx --yes --package=hyperframes@0.10.29 hyperframes check --json
+          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/life-of-dot.mp4
+      - name: Create original rhythmic sound bed
+        run: |
+          python3 - <<'PY'
+          import math, struct, wave
+          rate=48000
+          duration=55
+          accents=(2.25, 8.0, 20.5, 23.5, 27.2, 34.0, 45.0, 50.0)
+          with wave.open("projects/life-of-dot/render/out/score.wav","wb") as f:
+              f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate)
+              chunk=[]
+              for i in range(rate*duration):
+                  t=i/rate
+                  beat=t%0.5
+                  kick=0.13*math.sin(2*math.pi*(78-28*beat)*beat)*math.exp(-18*beat)
+                  hat=0.018*math.sin(2*math.pi*6200*beat)*math.exp(-55*beat)
+                  pad=0.025*math.sin(2*math.pi*110*t)+0.012*math.sin(2*math.pi*165*t)
+                  chime=0.0
+                  for a in accents:
+                      dt=t-a
+                      if 0<=dt<0.7:
+                          chime+=0.035*math.sin(2*math.pi*(660+110*math.exp(-5*dt))*dt)*math.exp(-5*dt)
+                  sample=max(-1,min(1,kick+hat+pad+chime))
+                  chunk.append(struct.pack("<h",int(sample*32767)))
+                  if len(chunk)>=4096:
+                      f.writeframesraw(b"".join(chunk)); chunk=[]
+              if chunk: f.writeframesraw(b"".join(chunk))
+          PY
+          ffmpeg -y -i projects/life-of-dot/render/out/life-of-dot.mp4 -i projects/life-of-dot/render/out/score.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -ar 48000 -shortest -movflags +faststart projects/life-of-dot/render/out/life-of-dot-final.mp4
+      - name: Verify video metadata and capture review frames
+        working-directory: projects/life-of-dot/render
+        run: |
+          test -s out/life-of-dot-final.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels -show_entries format=duration -of json out/life-of-dot-final.mp4 > out/probe.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const d=JSON.parse(fs.readFileSync('out/probe.json','utf8'));
+          const v=d.streams.find(x=>x.codec_type==='video');
+          const duration=Number(d.format.duration);
+          const a=d.streams.find(x=>x.codec_type==='audio');
+          if(!v || v.codec_name!=='h264' || v.width!==1080 || v.height!==1920 || !String(v.avg_frame_rate).startsWith('30/')) throw new Error('Unexpected video stream: '+JSON.stringify(v));
+          if(!a || a.codec_name!=='aac' || Number(a.sample_rate)!==48000) throw new Error('Expected AAC 48kHz score track: '+JSON.stringify(a));
+          if(duration<54.7 || duration>55.3) throw new Error('Expected 55s duration, got '+duration);
+          console.log(JSON.stringify({codec:v.codec_name,width:v.width,height:v.height,fps:v.avg_frame_rate,duration,audio:a},null,2));
+          NODE
+          for t in 2 7 12 18 25 32 39 44 50 54; do ffmpeg -y -ss "$t" -i out/life-of-dot-final.mp4 -frames:v 1 "out/review-$t.png"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: life-of-dot-vertical-preview
+          path: |
+            projects/life-of-dot/render/out/life-of-dot-final.mp4
+            projects/life-of-dot/render/out/probe.json
+            projects/life-of-dot/render/out/review-*.png
+          if-no-files-found: error
+          retention-days: 7
