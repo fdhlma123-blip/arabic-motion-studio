@@ -1,7 +1,7 @@
 name: Motion Scene System Smoke Test
 on:
   push:
-    branches: ["phase-5/reusable-scene-system"]
+    branches: ["phase-5/multiscene-render-poc"]
     paths:
       - ".github/workflows/motion-scene-smoke.yml"
       - "engine/motion/**"
