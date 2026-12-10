@@ -12,7 +12,8 @@ Brief → creative direction → script → storyboard → scene/timeline data �
 - **Rendering adapter:** HyperFrames CLI candidate behind a replaceable interface.
 - **Scene layer:** HTML/CSS/SVG/Canvas and locally bundled assets; animations must be seekable and deterministic.
 - **Arabic layer:** RTL, browser shaping, font inventory, subtitle layout, and language fixtures.
-- **Audio layer:** canonical narration timing, music, and sound effects.
+- **Audio layer:** canonical local PCM WAV narration, FFprobe validation, music, and sound effects.
+- **Subtitle layer:** Arabic RTL cues in integer milliseconds, rendered by a deterministic seek helper; narration may be diacritized while captions default to unvowelled Arabic.
 - **QA layer:** source validation, render metadata, audio/subtitle checks, frame inspection, and visual review.
 - **CI:** pinned Node/HyperFrames/Chromium and system FFmpeg on GitHub Actions.
 
