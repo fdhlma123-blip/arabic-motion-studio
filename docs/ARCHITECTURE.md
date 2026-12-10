@@ -17,6 +17,13 @@ Brief → creative direction → script → storyboard → scene/timeline data �
 - **QA layer:** source validation, render metadata, audio/subtitle checks, frame inspection, and visual review.
 - **CI:** pinned Node/HyperFrames/Chromium and system FFmpeg on GitHub Actions.
 
+## Motion scene system — Phase 4
+- Scene events are authored in a versioned JSON timeline using integer milliseconds.
+- `engine/motion/motion-timeline.js` is a pure, deterministic evaluator: the renderer can seek to any timestamp without relying on wall-clock timers.
+- Scene DOM/SVG elements respond to the evaluated event state; subtitle cues share the same timeline.
+- The first reference scene is `projects/internet-motion-poc/`: device, router, server, traveling request/response packets, cursor click, and returned result.
+- This is a motion-system proof of concept, not yet a complete multi-scene authoring engine or a full-length production.
+
 ## Current engine policy
 - Candidate: hyperframes npm 0.10.29, Apache-2.0.
 - Runtime target: Node.js 22.19+, matching CLI requirement.
