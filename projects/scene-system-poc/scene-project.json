@@ -10,5 +10,10 @@
   "transitions": [
     {"id":"opening-to-journey","from":"opening","to":"journey","type":"crossfade","startMs":3600,"endMs":4200},
     {"id":"journey-to-interaction","from":"journey","to":"interaction","type":"push","startMs":10200,"endMs":10800}
+  ],
+  "subtitleCues": [
+    {"id":"caption-1","startMs":500,"endMs":3500,"text":"نبدأ بفكرة واضحة وهوية بصرية خاصة."},
+    {"id":"caption-2","startMs":4300,"endMs":9800,"text":"ثم نرسم العلاقة بين العناصر ونحركها لتشرح المعنى."},
+    {"id":"caption-3","startMs":11200,"endMs":17400,"text":"وأخيرا نجعل التفاعل مرئيا ومتزامنا مع الحدث."}
   ]
 }
