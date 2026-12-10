@@ -9,6 +9,7 @@
     const errors = [];
     if (!content || content.schemaVersion !== "1.0") errors.push("schemaVersion must be 1.0");
     if (!content || typeof content.id !== "string" || !content.id.trim()) errors.push("id is required");
+    if (!content || typeof content.narrationAsset !== "string" || !content.narrationAsset.trim() || content.narrationAsset.startsWith("/") || content.narrationAsset.split(/[\\/]/).includes("..") || !content.narrationAsset.toLowerCase().endsWith(".wav")) errors.push("narrationAsset must be a safe project-relative WAV path");
     if (!Number.isInteger(content && content.durationMs) || content.durationMs <= 0) errors.push("durationMs must be a positive integer");
     if (!content || !Array.isArray(content.beats) || content.beats.length === 0) errors.push("beats must be a non-empty array");
     const ids = new Set(); let lastStart = -1;
@@ -54,7 +55,7 @@
       }
     }
     return {
-      schemaVersion:"1.0",id:content.id,durationMs:content.durationMs,scenes,transitions,
+      schemaVersion:"1.0",id:content.id,narrationAsset:content.narrationAsset,durationMs:content.durationMs,scenes,transitions,
       subtitleCues:content.beats.map((b,i)=>({id:"caption-"+(i+1),startMs:b.startMs,endMs:Math.min(b.endMs,content.beats[i+1]?content.beats[i+1].startMs:content.durationMs),text:b.subtitle})),
       narrationBeats:content.beats.map(b=>({id:b.id,startMs:b.startMs,endMs:b.endMs,text:b.narration})),
       visualBeats:content.beats.flatMap(b=>b.visuals.map((v,i)=>{const span=b.endMs-b.startMs,slotStart=b.startMs+Math.floor(span*i/b.visuals.length),slotEnd=b.startMs+Math.floor(span*(i+1)/b.visuals.length);return{id:b.id+"-visual-"+(i+1),sceneId:b.id,startMs:v.startMs===undefined?slotStart:v.startMs,endMs:v.endMs===undefined?slotEnd:v.endMs,target:v.target,action:v.action,label:v.label||""};}))
