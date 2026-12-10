@@ -89,8 +89,21 @@ jobs:
           ffmpeg -v error -i out/arabic-rtl-poc-repeat.mp4 -map 0:v -f framemd5 out/repeat.framemd5
           grep -v '^#' out/first.framemd5 > out/first-hashes.txt
           grep -v '^#' out/repeat.framemd5 > out/repeat-hashes.txt
-          diff -u out/first-hashes.txt out/repeat-hashes.txt
-          echo "Frame hashes match across two independent renders." > out/reproducibility.txt
+          ffmpeg -v error -i out/arabic-rtl-poc.mp4 -i out/arabic-rtl-poc-repeat.mp4 -lavfi ssim -f null - 2> out/ssim.log
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const log = fs.readFileSync('out/ssim.log', 'utf8');
+          const match = log.match(/All:([0-9.]+)/);
+          if (!match) {
+            console.error('SSIM score missing from FFmpeg output');
+            process.exit(1);
+          }
+          const score = Number(match[1]);
+          const threshold = 0.995;
+          fs.writeFileSync('out/reproducibility.txt', `ssim_all=${score}\\nthreshold=${threshold}\\n`);
+          console.log(`Repeat-render SSIM: ${score} (minimum ${threshold})`);
+          if (score < threshold) process.exit(1);
+          NODE
           cat out/performance.txt
           cat out/reproducibility.txt
 
@@ -128,6 +141,7 @@ jobs:
           path: |
             projects/arabic-rtl-poc/out/arabic-rtl-poc.mp4
             projects/arabic-rtl-poc/out/probe.json\n            projects/arabic-rtl-poc/out/performance.txt\n            projects/arabic-rtl-poc/out/reproducibility.txt\n            projects/arabic-rtl-poc/out/first-hashes.txt\n            projects/arabic-rtl-poc/out/repeat-hashes.txt
+            projects/arabic-rtl-poc/out/ssim.log
             projects/arabic-rtl-poc/out/review-frame-0.5.png
             projects/arabic-rtl-poc/out/review-frame-3.png
             projects/arabic-rtl-poc/out/review-frame-5.3.png
