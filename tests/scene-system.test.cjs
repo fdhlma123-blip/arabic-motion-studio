@@ -31,3 +31,15 @@ test("motion interpolation supports seek without timers", () => {
   assert.equal(scenes.evaluateMotion(motion,300),60);
   assert.equal(scenes.evaluateMotion(motion,900),100);
 });
+
+test("fixture references registered templates and design profiles", () => {
+  const catalog = require("../engine/motion/scene-library.json");
+  const design = require("../projects/scene-system-poc/design-profiles.json");
+  const templates = new Set(catalog.templates.map(item => item.id));
+  for (const scene of project.scenes) {
+    assert.ok(templates.has(scene.template), "unknown template " + scene.template);
+    assert.ok(design.profiles[scene.profile], "unknown design profile " + scene.profile);
+  }
+  assert.equal(project.subtitleCues.length, 3);
+  assert.ok(project.subtitleCues.every(cue => !/[\\u064B-\\u065F\\u0670]/u.test(cue.text)));
+});
