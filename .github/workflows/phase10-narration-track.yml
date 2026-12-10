@@ -63,7 +63,7 @@ jobs:
           fi
       - name: Compile actual project with narration asset
         run: |
-          python scripts/compile_content.py projects/internet-journey/content.json projects/internet-journey/compiled/scene-project.json
+          node scripts/compile_content.js projects/internet-journey/content.json projects/internet-journey/compiled/scene-project.json
           python scripts/validate_voice_wav.py projects/internet-journey/voice.wav projects/internet-journey/compiled/scene-project.json
           node scripts/render_scene_html.js projects/internet-journey/content.json projects/internet-journey/render/index.html
           grep -q '<audio id="voiceover" class="clip"' projects/internet-journey/render/index.html
