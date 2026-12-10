@@ -57,7 +57,7 @@
       schemaVersion:"1.0",id:content.id,durationMs:content.durationMs,scenes,transitions,
       subtitleCues:content.beats.map((b,i)=>({id:"caption-"+(i+1),startMs:b.startMs,endMs:Math.min(b.endMs,content.beats[i+1]?content.beats[i+1].startMs:content.durationMs),text:b.subtitle})),
       narrationBeats:content.beats.map(b=>({id:b.id,startMs:b.startMs,endMs:b.endMs,text:b.narration})),
-      visualBeats:content.beats.flatMap(b=>b.visuals.map((v,i)=>({id:b.id+"-visual-"+(i+1),sceneId:b.id,startMs:v.startMs===undefined?b.startMs:v.startMs,endMs:v.endMs===undefined?b.endMs:v.endMs,target:v.target,action:v.action,label:v.label||""})))
+      visualBeats:content.beats.flatMap(b=>b.visuals.map((v,i)=>{const span=b.endMs-b.startMs,slotStart=b.startMs+Math.floor(span*i/b.visuals.length),slotEnd=b.startMs+Math.floor(span*(i+1)/b.visuals.length);return{id:b.id+"-visual-"+(i+1),sceneId:b.id,startMs:v.startMs===undefined?slotStart:v.startMs,endMs:v.endMs===undefined?slotEnd:v.endMs,target:v.target,action:v.action,label:v.label||""};}))
     };
   }
   return {validateContent,compile};
