@@ -52,7 +52,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$FONT_TGZ" -C "$RUNNER_TEMP/noto-font"
           cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-400-normal.woff2" projects/internet-journey/render/assets/fonts/
           cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-700-normal.woff2" projects/internet-journey/render/assets/fonts/
-          cp "$RUNNER_TEMP/noto-font/package/OFL.txt" projects/internet-journey/render/assets/fonts/OFL.txt
+          curl -fsSL https://raw.githubusercontent.com/notofonts/arabic/f1ba474be91d6a5d2cfcc4374bb03cc5f1011088/OFL.txt -o projects/internet-journey/render/assets/fonts/OFL.txt
           sha256sum projects/internet-journey/render/assets/fonts/*.woff2
       - name: Verify HyperFrames and Chromium
         run: |
