@@ -1,0 +1,56 @@
+name: Engine Candidate Smoke Test
+
+on:
+  push:
+    branches: ["phase-2/hyperframes-evaluation"]
+    paths:
+      - ".github/workflows/engine-smoke.yml"
+      - "docs/ENGINE_*.md"
+      - "docs/ARCHITECTURE.md"
+  pull_request:
+    paths:
+      - ".github/workflows/engine-smoke.yml"
+      - "docs/ENGINE_*.md"
+      - "docs/ARCHITECTURE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install-and-browser:
+    name: Install pinned HyperFrames candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: npm
+
+      - name: Install system FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          ffmpeg -version
+          ffprobe -version
+
+      - name: Verify Node and npm versions
+        run: |
+          node --version
+          npm --version
+          node -e "const major=Number(process.versions.node.split('.')[0]); const minor=Number(process.versions.node.split('.')[1]); const patch=Number(process.versions.node.split('.')[2]); if (major < 22 || (major === 22 && (minor < 19 || (minor === 19 && patch < 0)))) process.exit(1)"
+
+      - name: Verify pinned HyperFrames CLI
+        run: npx --yes --package=hyperframes@0.10.29 hyperframes --version
+
+      - name: Ensure pinned headless browser
+        run: npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
