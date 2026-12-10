@@ -21,3 +21,14 @@ Every scene should define its purpose, duration, visual layers, entry/exit, anim
 - Keep text readable at the target device size and respect safe areas.
 - Use consistent icon families and record their licenses.
 - Test rendering determinism and performance before scaling resolution or frame rate.
+
+
+## Event-driven motion requirements
+- Describe the visual event for each narration beat before implementing the scene.
+- Use a single project timeline in integer milliseconds for all motion and subtitle cues.
+- Every animation must be deterministic and seekable; never use setTimeout, setInterval, or CSS-only wall-clock timing for render-critical state.
+- Use SVG/HTML shapes and purposeful visual metaphors (device, router, server, data packets, cursor) to explain concepts.
+- Show an object only when its corresponding event occurs; hide/reset it correctly when seeking backward.
+- Make the cursor movement and click visibly land on the intended UI control.
+- Keep Arabic captions unvowelled, RTL, readable, and within the lower safe area.
+- Test timeline boundaries, event ordering, subtitle intervals, and key frames in CI.
