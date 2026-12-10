@@ -19,6 +19,13 @@ Build original, professional Arabic-first motion-graphics and explainer videos. 
 7. Render through reproducible GitHub Actions workflows where possible. Do not require the user's phone or local machine to perform heavy rendering.
 8. Validate the actual output, not only source files. Report duration, dimensions, frame rate, audio presence, subtitle checks, and visual inspection status when a render exists.
 
+## Audio and subtitle contract
+- Treat a user-supplied or locally generated WAV file as the canonical narration asset: voice.wav.
+- Keep the full narration script separate from subtitle cues. Narration text may contain Arabic diacritics; subtitles must be undiacritized by default.
+- Use one millisecond-based timeline for scenes, audio, subtitle cues, and sound effects.
+- Validate WAV codec, sample rate, channels, duration, subtitle order, overlap, bounds, RTL direction, and Arabic diacritics before rendering.
+- Never make cloud TTS, paid APIs, or external voice services a required production dependency.
+
 ## Engineering constraints
 - No paid APIs, SaaS dependencies, API keys, or external runtime services unless the user explicitly approves them.
 - Prefer reproducible, pinned dependencies and open formats.
