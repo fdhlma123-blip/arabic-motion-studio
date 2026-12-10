@@ -7,12 +7,21 @@
   <style>
     @font-face {
       font-family: "Noto Naskh Arabic";
-      src: local("Noto Naskh Arabic");
+      src: url("assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Noto Naskh Arabic";
+      src: url("assets/fonts/noto-naskh-arabic-arabic-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
       font-display: block;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07111f; }
-    body { font-family: "Noto Naskh Arabic", sans-serif; color: #f4f7fb; }
+    body { font-family: "Noto Naskh Arabic", serif; color: #f4f7fb; }
     #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background:
       radial-gradient(ellipse at 50% 40%, rgba(24, 92, 132, .34), transparent 52%),
       linear-gradient(135deg, #07111f 0%, #0b1d31 58%, #07111f 100%); }
@@ -46,7 +55,7 @@
     @keyframes fade-in { from {opacity:0} to {opacity:1} }
     @keyframes server-in { from {opacity:0; transform:translateY(55px) scale(.82)} to {opacity:1; transform:translateY(0) scale(1)} }
     @keyframes packet-flow { 0% {transform:translateX(0) scale(.7);opacity:0} 15% {opacity:1} 85% {opacity:1} 100% {transform:translateX(360px) scale(1.05);opacity:0} }
-    @keyframes cursor-click { 0% {transform:translate(0,0)} 58% {transform:translate(850px,-390px)} 68% {transform:translate(850px,-390px) scale(.88)} 78% {transform:translate(850px,-390px) scale(1)} 100% {transform:translate(850px,-390px)} }
+    @keyframes cursor-click { 0% {transform:translate(0,0)} 58% {transform:translate(850px,20px)} 68% {transform:translate(850px,-390px) scale(.88)} 78% {transform:translate(850px,-390px) scale(1)} 100% {transform:translate(850px,-390px)} }
     @keyframes ring { 0% {transform:scale(.45);opacity:.9} 100% {transform:scale(1.7);opacity:0} }
     @keyframes button-glow { from {box-shadow:0 16px 45px rgba(0,190,205,.22)} to {box-shadow:0 16px 80px rgba(0,220,230,.72)} }
   </style>
