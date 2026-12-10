@@ -1,21 +1,30 @@
-# Architecture — initial direction
+# Architecture — Phase 2 candidate selected
 
 ## Current status
-No rendering engine has been selected or integrated. Phase 1 establishes boundaries and acceptance criteria only.
+HyperFrames 0.10.29 is the provisional rendering-engine candidate. It is not approved for production until the Arabic, rendering, reproducibility, performance, and dependency-license gates in docs/ENGINE_EVALUATION.md pass.
 
 ## Intended pipeline
-Brief → creative direction → script → storyboard → scene/timeline data → asset validation → render adapter → FFmpeg packaging → automated QA → visual review → MP4 artifact.
+Brief → creative direction → script → storyboard → scene/timeline data → asset validation → HTML/SVG scene composition → HyperFrames render adapter → Chromium frame capture → FFmpeg packaging → automated QA → visual review → MP4 artifact.
 
 ## Architectural boundaries
 - **Project data:** portable, versioned content and timeline descriptions.
-- **Creative layer:** concepts, storyboards, scene composition, and design tokens.
-- **Rendering adapter:** replaceable implementation selected only after a documented evaluation.
-- **Arabic layer:** RTL, shaping, font inventory, subtitle layout, and language fixtures.
+- **Creative layer:** concepts, storyboards, scene composition, and project-specific design tokens.
+- **Rendering adapter:** HyperFrames CLI candidate behind a replaceable interface.
+- **Scene layer:** HTML/CSS/SVG/Canvas and locally bundled assets; animations must be seekable and deterministic.
+- **Arabic layer:** RTL, browser shaping, font inventory, subtitle layout, and language fixtures.
 - **Audio layer:** canonical narration timing, music, and sound effects.
-- **QA layer:** source validation, render metadata, audio/subtitle checks, and visual review.
-- **CI:** reproducible preflight and later cloud rendering.
+- **QA layer:** source validation, render metadata, audio/subtitle checks, frame inspection, and visual review.
+- **CI:** pinned Node/HyperFrames/Chromium and system FFmpeg on GitHub Actions.
+
+## Current engine policy
+- Candidate: hyperframes npm 0.10.29, Apache-2.0.
+- Runtime target: Node.js 22.19+, matching CLI requirement.
+- Use local CLI rendering only; no cloud render, share, publish, or paid service path.
+- Do not load GSAP or other animation libraries from CDNs. Prefer local CSS, SVG, WAAPI, or a project-owned seek adapter.
+- Do not assume browser RTL support is sufficient; verify with real Arabic output and font shaping tests.
+- Keep a lockfile and record the exact resolved browser build and FFmpeg version.
 
 ## Engine selection gate
-Before choosing an engine, document: upstream repository and exact version/commit, license and notices, transitive dependencies, asset/font licenses, Arabic shaping results, supported animation primitives, headless CI compatibility, render speed/memory, output quality, maintenance activity, and reproducibility.
+See docs/ENGINE_EVALUATION.md and docs/ENGINE_DECISION.md. The engine remains provisional until all required proof-of-concept gates pass.
 
-No engine or vendor code is copied into this repository during Phase 1.
+No vendor source code has been copied into this repository.
