@@ -26,6 +26,9 @@ jobs:
     name: Render and verify Arabic RTL MP4
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      HF_DE_PARALLEL_ROUTER: "false"
+      HF_CAPTURE_PARALLEL_STREAM: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
