@@ -12,7 +12,7 @@
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07111f; }
-    body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif; color: #f4f7fb; }
+    body { font-family: "Noto Naskh Arabic", sans-serif; color: #f4f7fb; }
     #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background:
       radial-gradient(ellipse at 50% 40%, rgba(24, 92, 132, .34), transparent 52%),
       linear-gradient(135deg, #07111f 0%, #0b1d31 58%, #07111f 100%); }
@@ -31,7 +31,7 @@
     .button { position:absolute; right:270px; bottom:230px; padding:26px 78px; border-radius:20px; background:#0c9eac; color:white; font-size:42px; box-shadow:0 16px 45px rgba(0,190,205,.22); }
     .click-ring { position:absolute; right:330px; bottom:250px; width:130px; height:130px; border:5px solid #ffd07d; border-radius:50%; opacity:0; }
     .subtitle { position:absolute; bottom:68px; left:220px; right:220px; text-align:center; font-size:34px; line-height:1.5; color:#f2f5fa; background:rgba(3,10,20,.72); border:1px solid rgba(145,190,210,.24); border-radius:18px; padding:12px 28px; }
-    .meta { position:absolute; top:130px; left:180px; direction:ltr; font:24px/1.4 Arial,sans-serif; color:#90a9bc; }
+    .meta { position:absolute; top:130px; left:180px; direction:ltr; font:28px/1.4 Arial,sans-serif; color:#90a9bc; }
     .clip { opacity:1; }
     .headline { animation:headline-in 1s cubic-bezier(.2,.8,.2,1) both; }
     .eyebrow { animation:fade-in .7s ease-out both; }
@@ -78,5 +78,29 @@
     <div class="subtitle clip" id="subtitle" data-start="0" data-duration="6" data-track-index="7">تنتقل البيانات من جهازك إلى الخادم بسرعة، ثم تعود إليك النتيجة.</div>
     <audio id="qa-tone" class="clip" data-start="0" data-duration="6" data-track-index="8" data-volume="0.08" src="assets/test-tone.wav"></audio>
   </div>
+  <script>
+    (() => {
+      let currentTime = 0;
+      const seek = (seconds) => {
+        currentTime = Math.max(0, Math.min(6, seconds));
+        for (const animation of document.getAnimations()) {
+          try {
+            animation.pause();
+            animation.currentTime = currentTime * 1000;
+          } catch (_) {}
+        }
+      };
+      window.__timelines = window.__timelines || {};
+      window.__timelines.root = {
+        play() { for (const animation of document.getAnimations()) animation.play(); },
+        pause() { for (const animation of document.getAnimations()) animation.pause(); },
+        seek,
+        time() { return currentTime; },
+        duration() { return 6; },
+        isActive() { return false; }
+      };
+      seek(0);
+    })();
+  </script>
 </body>
 </html>
