@@ -23,8 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.19.0"
-      - name: Verify runner media tools
+      - name: Install FFmpeg from runner package cache
         run: |
+          sudo apt-get install --yes --no-install-recommends ffmpeg
           ffmpeg -version
           ffprobe -version
       - name: Install pinned Arabic font
