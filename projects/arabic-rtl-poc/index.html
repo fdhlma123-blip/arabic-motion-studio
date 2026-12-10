@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, initial-scale=1">
+  <title>Arabic RTL Rendering Proof</title>
+  <style>
+    @font-face {
+      font-family: "Noto Naskh Arabic";
+      src: local("Noto Naskh Arabic");
+      font-display: block;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07111f; }
+    body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif; color: #f4f7fb; }
+    #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background:
+      radial-gradient(ellipse at 50% 40%, rgba(24, 92, 132, .34), transparent 52%),
+      linear-gradient(135deg, #07111f 0%, #0b1d31 58%, #07111f 100%); }
+    .grid { position:absolute; inset:0; opacity:.14; background-image:linear-gradient(rgba(120,190,220,.24) 1px,transparent 1px),linear-gradient(90deg,rgba(120,190,220,.24) 1px,transparent 1px); background-size:80px 80px; }
+    .eyebrow { position:absolute; top:130px; right:180px; color:#63d8e9; font-size:30px; letter-spacing:1px; }
+    .headline { position:absolute; top:220px; right:180px; width:1200px; font-size:88px; line-height:1.45; font-weight:700; }
+    .headline .accent { color:#66e0e5; }
+    .network { position:absolute; left:250px; top:300px; width:520px; height:350px; }
+    .server { position:absolute; left:320px; top:80px; width:210px; height:240px; filter:drop-shadow(0 20px 35px rgba(0,0,0,.35)); }
+    .server-shell { fill:#102b43; stroke:#67dce8; stroke-width:5; }
+    .server-line { stroke:#7ee8ef; stroke-width:5; stroke-linecap:round; }
+    .packet { position:absolute; width:26px; height:26px; border-radius:8px; background:#ffca73; box-shadow:0 0 30px #ffca73; }
+    .packet.one { left:40px; top:180px; }
+    .packet.two { left:40px; top:240px; background:#69e3e7; box-shadow:0 0 30px #69e3e7; }
+    .cursor { position:absolute; left:500px; top:700px; width:100px; height:130px; z-index:8; filter:drop-shadow(0 8px 8px rgba(0,0,0,.5)); }
+    .button { position:absolute; right:270px; bottom:230px; padding:26px 78px; border-radius:20px; background:#0c9eac; color:white; font-size:42px; box-shadow:0 16px 45px rgba(0,190,205,.22); }
+    .click-ring { position:absolute; right:330px; bottom:250px; width:130px; height:130px; border:5px solid #ffd07d; border-radius:50%; opacity:0; }
+    .subtitle { position:absolute; bottom:68px; left:220px; right:220px; text-align:center; font-size:34px; line-height:1.5; color:#f2f5fa; background:rgba(3,10,20,.72); border:1px solid rgba(145,190,210,.24); border-radius:18px; padding:12px 28px; }
+    .meta { position:absolute; top:130px; left:180px; direction:ltr; font:24px/1.4 Arial,sans-serif; color:#90a9bc; }
+    .clip { opacity:1; }
+    .headline { animation:headline-in 1s cubic-bezier(.2,.8,.2,1) both; }
+    .eyebrow { animation:fade-in .7s ease-out both; }
+    .server { animation:server-in .8s cubic-bezier(.2,.9,.2,1) .7s both; }
+    .packet.one { animation:packet-flow 1.8s ease-in-out 1.5s 2 both; }
+    .packet.two { animation:packet-flow 1.8s ease-in-out 1.9s 2 both; }
+    .cursor { animation:cursor-click 2.5s cubic-bezier(.2,.8,.2,1) 2.4s both; }
+    .click-ring { animation:ring 1s ease-out 4.35s both; }
+    .button { animation:button-glow .8s ease-in-out 4.4s 2 alternate both; }
+    .subtitle { animation:fade-in .6s ease-out .25s both; }
+    @keyframes headline-in { from {opacity:0; transform:translateY(65px) scale(.98)} to {opacity:1; transform:translateY(0) scale(1)} }
+    @keyframes fade-in { from {opacity:0} to {opacity:1} }
+    @keyframes server-in { from {opacity:0; transform:translateY(55px) scale(.82)} to {opacity:1; transform:translateY(0) scale(1)} }
+    @keyframes packet-flow { 0% {transform:translateX(0) scale(.7);opacity:0} 15% {opacity:1} 85% {opacity:1} 100% {transform:translateX(360px) scale(1.05);opacity:0} }
+    @keyframes cursor-click { 0% {transform:translate(0,0)} 58% {transform:translate(850px,-390px)} 68% {transform:translate(850px,-390px) scale(.88)} 78% {transform:translate(850px,-390px) scale(1)} 100% {transform:translate(850px,-390px)} }
+    @keyframes ring { 0% {transform:scale(.45);opacity:.9} 100% {transform:scale(1.7);opacity:0} }
+    @keyframes button-glow { from {box-shadow:0 16px 45px rgba(0,190,205,.22)} to {box-shadow:0 16px 80px rgba(0,220,230,.72)} }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-start="0" data-width="1920" data-height="1080" data-duration="6">
+    <div class="grid"></div>
+    <div class="eyebrow clip" id="eyebrow" data-start="0" data-duration="6" data-track-index="0">رحلة البيانات — اختبار العربية</div>
+    <div class="headline clip" id="headline" data-start="0" data-duration="6" data-track-index="1">
+      من جهازك إلى <span class="accent">الخادم</span><br>في أجزاء من الثانية
+    </div>
+    <div class="network clip" id="network" data-start="0" data-duration="6" data-track-index="2">
+      <svg class="server" viewBox="0 0 220 260" role="img" aria-label="أيقونة خادم">
+        <rect class="server-shell" x="20" y="10" width="180" height="240" rx="24"/>
+        <rect class="server-shell" x="42" y="34" width="136" height="55" rx="12"/>
+        <rect class="server-shell" x="42" y="104" width="136" height="55" rx="12"/>
+        <rect class="server-shell" x="42" y="174" width="136" height="55" rx="12"/>
+        <path class="server-line" d="M65 61h55M65 131h55M65 201h55"/>
+        <circle cx="153" cy="61" r="8" fill="#71e4e8"/><circle cx="153" cy="131" r="8" fill="#71e4e8"/><circle cx="153" cy="201" r="8" fill="#71e4e8"/>
+      </svg>
+      <div class="packet one"></div><div class="packet two"></div>
+    </div>
+    <div class="button clip" id="continue-button" data-start="0" data-duration="6" data-track-index="3">متابعة الطلب</div>
+    <div class="click-ring clip" id="click-ring" data-start="0" data-duration="6" data-track-index="4"></div>
+    <svg class="cursor clip" id="cursor" data-start="0" data-duration="6" data-track-index="5" viewBox="0 0 90 120" aria-label="مؤشر">
+      <path d="M8 5 L8 94 L31 73 L48 112 L65 104 L48 65 L82 63 Z" fill="#fff" stroke="#061321" stroke-width="7" stroke-linejoin="round"/>
+    </svg>
+    <div class="meta clip" id="meta" data-start="0" data-duration="6" data-track-index="6">RTL · Arabic shaping · SVG · CSS motion</div>
+    <div class="subtitle clip" id="subtitle" data-start="0" data-duration="6" data-track-index="7">تنتقل البيانات من جهازك إلى الخادم بسرعة، ثم تعود إليك النتيجة.</div>
+    <audio id="qa-tone" class="clip" data-start="0" data-duration="6" data-track-index="8" data-volume="0.08" src="assets/test-tone.wav"></audio>
+  </div>
+</body>
+</html>
