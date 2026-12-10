@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       HF_DE_PARALLEL_ROUTER: "false"
@@ -36,11 +36,10 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/setup-node@v4
         with: {node-version: "22.19.0"}
-      - name: Install FFmpeg
-        timeout-minutes: 8
+      - name: Verify runner FFmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install --yes ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
           ffmpeg -version
           ffprobe -version
       - name: Run timeline validation
