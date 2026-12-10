@@ -45,7 +45,7 @@ jobs:
           npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
           cd projects/life-of-dot/render
           npx --yes --package=hyperframes@0.10.29 hyperframes check --json
-          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/life-of-dot-final.mp4
+          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/life-of-dot.mp4
       - name: Create original rhythmic sound bed
         run: |
           python3 - <<'PY'
@@ -73,7 +73,7 @@ jobs:
                       f.writeframesraw(b"".join(chunk)); chunk=[]
               if chunk: f.writeframesraw(b"".join(chunk))
           PY
-          ffmpeg -y -i projects/life-of-dot/render/out/life-of-dot-final.mp4 -i projects/life-of-dot/render/out/score.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -ar 48000 -shortest -movflags +faststart projects/life-of-dot/render/out/life-of-dot-final.mp4
+          ffmpeg -y -i projects/life-of-dot/render/out/life-of-dot.mp4 -i projects/life-of-dot/render/out/score.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -ar 48000 -shortest -movflags +faststart projects/life-of-dot/render/out/life-of-dot-final.mp4
       - name: Verify video metadata and capture review frames
         working-directory: projects/life-of-dot/render
         run: |
