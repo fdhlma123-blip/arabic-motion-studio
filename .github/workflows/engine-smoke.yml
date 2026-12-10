@@ -83,7 +83,7 @@ jobs:
           }
           const score = Number(match[1]);
           const threshold = 0.995;
-          fs.writeFileSync('out/reproducibility.txt', `ssim_all=${score}\\nthreshold=${threshold}\\n`);
+          fs.writeFileSync('out/reproducibility.txt', `ssim_all=${score}\nthreshold=${threshold}\n`);
           console.log(`Repeat-render SSIM: ${score} (minimum ${threshold})`);
           if (score < threshold) process.exit(1);
           NODE
