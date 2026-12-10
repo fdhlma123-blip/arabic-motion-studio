@@ -36,10 +36,10 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/setup-node@v4
         with: {node-version: "22.19.0"}
-      - name: Install FFmpeg
+      - name: Verify runner FFmpeg
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
           ffmpeg -version
       - name: Run timeline validation
         run: |
