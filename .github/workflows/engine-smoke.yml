@@ -1,31 +1,31 @@
-name: Engine Candidate Smoke Test
+name: HyperFrames Arabic Proof of Concept
 
 on:
   push:
     branches: ["main"]
     paths:
       - ".github/workflows/engine-smoke.yml"
+      - "projects/arabic-rtl-poc/**"
       - "docs/ENGINE_*.md"
-      - "docs/ARCHITECTURE.md"
   pull_request:
     paths:
       - ".github/workflows/engine-smoke.yml"
+      - "projects/arabic-rtl-poc/**"
       - "docs/ENGINE_*.md"
-      - "docs/ARCHITECTURE.md"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: engine-smoke-${{ github.ref }}
+  group: arabic-poc-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  install-and-browser:
-    name: Install pinned HyperFrames candidate
+  render-arabic-poc:
+    name: Render and verify Arabic RTL MP4
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,21 +35,66 @@ jobs:
         with:
           node-version: "22.19.0"
 
-      - name: Install system FFmpeg
+      - name: Install FFmpeg and Arabic fonts
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+          sudo apt-get install --yes ffmpeg fonts-noto-core
           ffmpeg -version
           ffprobe -version
+          fc-match "Noto Naskh Arabic" -f "%{family}\n"
 
-      - name: Verify Node and npm versions
+      - name: Verify pinned HyperFrames and browser
         run: |
           node --version
-          npm --version
-          node -e "const [major,minor,patch]=process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 19)) process.exit(1)"
+          npx --yes --package=hyperframes@0.10.29 hyperframes --version
+          npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
 
-      - name: Verify pinned HyperFrames CLI
-        run: npx --yes --package=hyperframes@0.10.29 hyperframes --version
+      - name: Create local audio fixture
+        working-directory: projects/arabic-rtl-poc
+        run: |
+          mkdir -p assets out
+          ffmpeg -y -f lavfi -i "sine=frequency=440:duration=6:sample_rate=48000" -c:a pcm_s16le assets/test-tone.wav
 
-      - name: Ensure pinned headless browser
-        run: npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
+      - name: Validate composition
+        working-directory: projects/arabic-rtl-poc
+        run: npx --yes --package=hyperframes@0.10.29 hyperframes check --json
+
+      - name: Render MP4 locally on GitHub runner
+        working-directory: projects/arabic-rtl-poc
+        run: npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/arabic-rtl-poc.mp4
+
+      - name: Verify MP4 metadata and audio
+        working-directory: projects/arabic-rtl-poc
+        run: |
+          test -s out/arabic-rtl-poc.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate -show_entries format=duration -of json out/arabic-rtl-poc.mp4 > out/probe.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const data = JSON.parse(fs.readFileSync('out/probe.json', 'utf8'));
+          const video = data.streams.find(s => s.codec_type === 'video');
+          const audio = data.streams.find(s => s.codec_type === 'audio');
+          const duration = Number(data.format.duration);
+          const failures = [];
+          if (!video) failures.push('missing video stream');
+          if (!audio) failures.push('missing audio stream');
+          if (video && (video.width !== 1920 || video.height !== 1080)) failures.push('wrong dimensions');
+          if (video && !String(video.avg_frame_rate).startsWith('30/')) failures.push('unexpected frame rate');
+          if (!(duration >= 5.8 && duration <= 6.2)) failures.push('duration outside expected 6-second range');
+          if (failures.length) {
+            console.error('MP4 verification failed:', failures.join(', '));
+            process.exit(1);
+          }
+          console.log(JSON.stringify({video, audio, duration}, null, 2));
+          NODE
+          ffmpeg -y -ss 3 -i out/arabic-rtl-poc.mp4 -frames:v 1 out/review-frame.png
+
+      - name: Upload proof-of-concept render
+        uses: actions/upload-artifact@v4
+        with:
+          name: arabic-rtl-poc
+          path: |
+            projects/arabic-rtl-poc/out/arabic-rtl-poc.mp4
+            projects/arabic-rtl-poc/out/probe.json
+            projects/arabic-rtl-poc/out/review-frame.png
+          if-no-files-found: error
+          retention-days: 7
