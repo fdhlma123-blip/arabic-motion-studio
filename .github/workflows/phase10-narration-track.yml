@@ -67,7 +67,7 @@ jobs:
           python scripts/validate_voice_wav.py projects/internet-journey/voice.wav projects/internet-journey/compiled/scene-project.json
           node scripts/render_scene_html.js projects/internet-journey/content.json projects/internet-journey/render/index.html
           grep -q '<audio id="voiceover" class="clip"' projects/internet-journey/render/index.html
-          grep -q 'src="../voice.wav"' projects/internet-journey/render/index.html
+          grep -q 'src="assets/voice.wav"' projects/internet-journey/render/index.html
       - name: Prepare pinned Arabic fonts and OFL notice
         run: |
           FONT_TGZ="$(npm pack @fontsource/noto-naskh-arabic@5.3.0 --pack-destination "$RUNNER_TEMP" --silent)"
