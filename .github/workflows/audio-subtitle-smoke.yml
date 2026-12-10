@@ -1,0 +1,142 @@
+name: Arabic Audio and Subtitle Smoke Test
+
+on:
+  push:
+    branches: ["phase-3/arabic-audio-subtitles"]
+    paths:
+      - ".github/workflows/audio-subtitle-smoke.yml"
+      - "engine/subtitles/**"
+      - "scripts/**"
+      - "tests/**"
+      - "projects/arabic-audio-poc/**"
+  pull_request:
+    paths:
+      - ".github/workflows/audio-subtitle-smoke.yml"
+      - "engine/subtitles/**"
+      - "scripts/**"
+      - "tests/**"
+      - "projects/arabic-audio-poc/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audio-subtitle-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-render:
+    name: Validate Arabic audio, subtitles, and MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HF_DE_PARALLEL_ROUTER: "false"
+      HF_CAPTURE_PARALLEL_STREAM: "false"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          ffmpeg -version
+          ffprobe -version
+
+      - name: Run Python validation tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run JavaScript subtitle tests
+        run: node --test tests/subtitle-track.test.cjs
+
+      - name: Create local WAV fixture
+        working-directory: projects/arabic-audio-poc
+        run: |
+          mkdir -p assets/fonts assets/js out
+          ffmpeg -y -f lavfi -i "sine=frequency=440:duration=6:sample_rate=48000" -ac 1 -c:a pcm_s16le assets/voice.wav
+
+      - name: Fetch pinned Noto Arabic font files
+        run: |
+          FONT_TGZ="$(npm pack @fontsource/noto-naskh-arabic@5.3.0 --pack-destination "$RUNNER_TEMP" --silent)"
+          mkdir -p "$RUNNER_TEMP/noto-font"
+          tar -xzf "$RUNNER_TEMP/$FONT_TGZ" -C "$RUNNER_TEMP/noto-font"
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-400-normal.woff2" projects/arabic-audio-poc/assets/fonts/
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-700-normal.woff2" projects/arabic-audio-poc/assets/fonts/
+          sha256sum projects/arabic-audio-poc/assets/fonts/*.woff2
+
+      - name: Prepare project data and subtitle helper
+        run: |
+          python scripts/validate_project.py projects/arabic-audio-poc/project.json
+          python scripts/embed_project.py projects/arabic-audio-poc/project.json
+          cp engine/subtitles/subtitle-track.js projects/arabic-audio-poc/assets/js/subtitle-track.js
+
+      - name: Verify pinned HyperFrames and browser
+        run: |
+          node --version
+          npx --yes --package=hyperframes@0.10.29 hyperframes --version
+          npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
+
+      - name: Validate composition
+        working-directory: projects/arabic-audio-poc
+        run: npx --yes --package=hyperframes@0.10.29 hyperframes check --json
+
+      - name: Render Arabic audio and subtitle MP4
+        working-directory: projects/arabic-audio-poc
+        run: |
+          start=$(date +%s)
+          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/audio-subtitle-poc.mp4
+          elapsed=$(($(date +%s) - start))
+          printf "render_seconds=%s\n" "$elapsed" > out/performance.txt
+
+      - name: Verify MP4 streams and timeline duration
+        working-directory: projects/arabic-audio-poc
+        run: |
+          test -s out/audio-subtitle-poc.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels -show_entries format=duration -of json out/audio-subtitle-poc.mp4 > out/probe.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const data = JSON.parse(fs.readFileSync('out/probe.json', 'utf8'));
+          const video = data.streams.find(s => s.codec_type === 'video');
+          const audio = data.streams.find(s => s.codec_type === 'audio');
+          const duration = Number(data.format.duration);
+          const failures = [];
+          if (!video || video.codec_name !== 'h264') failures.push('missing H.264 video');
+          if (!audio || audio.codec_name !== 'aac') failures.push('missing AAC audio');
+          if (video && (video.width !== 1920 || video.height !== 1080)) failures.push('wrong video dimensions');
+          if (video && !String(video.avg_frame_rate).startsWith('30/')) failures.push('wrong frame rate');
+          if (!(duration >= 5.8 && duration <= 6.2)) failures.push('wrong output duration');
+          if (failures.length) {
+            console.error(failures.join(', '));
+            process.exit(1);
+          }
+          console.log(JSON.stringify({video, audio, duration}, null, 2));
+          NODE
+          ffmpeg -y -ss 1 -i out/audio-subtitle-poc.mp4 -frames:v 1 out/review-1s.png
+          ffmpeg -y -ss 3 -i out/audio-subtitle-poc.mp4 -frames:v 1 out/review-3s.png
+          ffmpeg -y -ss 5 -i out/audio-subtitle-poc.mp4 -frames:v 1 out/review-5s.png
+          cat out/performance.txt
+
+      - name: Upload audio and subtitle proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: arabic-audio-subtitle-poc
+          path: |
+            projects/arabic-audio-poc/out/audio-subtitle-poc.mp4
+            projects/arabic-audio-poc/out/probe.json
+            projects/arabic-audio-poc/out/performance.txt
+            projects/arabic-audio-poc/out/review-1s.png
+            projects/arabic-audio-poc/out/review-3s.png
+            projects/arabic-audio-poc/out/review-5s.png
+          if-no-files-found: error
+          retention-days: 7
