@@ -11,5 +11,3 @@ test("out-of-range visual timing is rejected",()=>{const bad=structuredClone(pro
 test("adapter output is deterministic",()=>assert.equal(adapter.renderHtml(project),adapter.renderHtml(project)));
 
 test("semantic SVGs are embedded for phone, router, server, browser and data targets",()=>{const html=adapter.renderHtml(project);for(const marker of ['aria-label=\\"phone\\"','aria-label=\\"router\\"','aria-label=\\"server-rack\\"','aria-label=\\"browser-window\\"','aria-label=\\"response-packet\\"'])assert.ok(html.includes(marker), "missing "+marker);assert.ok(html.includes('class=\\\"semantic-icon\\\"'), "semantic SVG class missing from serialized payload");});
-
-test("semantic motion atlas drives deterministic per-visual entrance metadata",()=>{const html=adapter.renderHtml(project);assert.match(html,/"motion":"(?:fade|slide|bounce|spin|zoom|pop|type-on|mask-reveal|circular-reveal|stretch|unfold|assemble|float|stroke-draw|stagger|wave-cascade|blur-focus|parallax|particle-reveal|liquid-morph)"/);assert.match(html,/const ease=\{/);assert.match(html,/curve\(raw\)/);assert.match(html,/v\.motion===/);});

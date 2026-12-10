@@ -1,0 +1,19 @@
+{
+  "id": "life-of-dot",
+  "title": "حياة نقطة — كيف تحوّل حركة واحدة شكلاً جامداً إلى قصة؟",
+  "language": "ar",
+  "direction": "rtl",
+  "platform": "reel",
+  "durationMs": 55000,
+  "frame": {"width": 1080, "height": 1920, "fps": 30},
+  "style": {"palette": ["#080b16", "#63e6d4", "#ffc66d", "#b79aff", "#8eb9ff"], "font": "Noto Naskh Arabic", "visualMode": "kinetic editorial motion graphics"},
+  "scenes": [
+    {"id":"stillness","startMs":0,"endMs":8000,"title":"السكون والتوقع","beats":["anticipation","dot-expand","word-pop"]},
+    {"id":"curves","startMs":8000,"endMs":20000,"title":"الأشكال والمنحنيات","beats":["linear","ease-out-cubic","elastic-out"]},
+    {"id":"morph","startMs":20000,"endMs":34000,"title":"التحول والأيقونات","beats":["stagger","morph","secondary-action","shockwave"]},
+    {"id":"principles","startMs":34000,"endMs":45000,"title":"القواعد الذهبية","beats":["squash-stretch","arcs","follow-through"]},
+    {"id":"finale","startMs":45000,"endMs":55000,"title":"كل شيء يعمل معاً","beats":["whip-pan","parallax-drift","float","stroke-draw"]}
+  ],
+  "narration": {"status":"not-supplied","note":"لا يوجد ملف تعليق صوتي من المستخدم؛ لا يُدّعى وجود تعليق عربي في هذه النسخة."},
+  "subtitles": {"status":"not-generated","note":"تضاف الترجمة المتزامنة بعد اعتماد/توفير نص التعليق أو مساره الصوتي."}
+}
