@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "id": "arabic-audio-poc",
+  "fps": 30,
+  "durationMs": 6000,
+  "direction": "rtl",
+  "narration": {
+    "text": "يَبْدَأُ الطَّلَبُ مِنْ جِهَازِكَ، ثُمَّ يَمُرُّ عَبْرَ الشَّبَكَةِ إِلَى الخَادِمِ، وَتَعُودُ النَّتِيجَةُ إِلَى شَاشَتِكَ.",
+    "language": "ar",
+    "diacritics": "optional"
+  },
+  "audio": {
+    "file": "assets/voice.wav",
+    "format": "wav",
+    "codec": "pcm_s16le",
+    "sampleRate": 48000,
+    "channels": 1,
+    "canonical": true
+  },
+  "subtitles": {
+    "language": "ar",
+    "direction": "rtl",
+    "diacritics": "none",
+    "fontFamily": "Noto Naskh Arabic",
+    "fontSizePx": 34,
+    "bottomOffsetPx": 68,
+    "cues": [
+      {
+        "id": "cue-01",
+        "startMs": 250,
+        "endMs": 1900,
+        "text": "يبدأ الطلب من جهازك."
+      },
+      {
+        "id": "cue-02",
+        "startMs": 2000,
+        "endMs": 3900,
+        "text": "يمر عبر الشبكة إلى الخادم."
+      },
+      {
+        "id": "cue-03",
+        "startMs": 4000,
+        "endMs": 5750,
+        "text": "ثم تعود النتيجة إلى شاشتك."
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "audio-subtitle-proof",
+      "startMs": 0,
+      "endMs": 6000
+    }
+  ]
+}
