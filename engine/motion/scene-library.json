@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "templates": [
+    {"id":"hero-statement","purpose":"opening or key takeaway","layers":["background","eyebrow","headline","accent-shape"],"motion":["stagger-reveal","parallax-drift"],"safeTitleArea":{"x":0.12,"y":0.12,"width":0.76,"height":0.3}},
+    {"id":"process-route","purpose":"explain a sequence or system journey","layers":["background","route-line","nodes","moving-packet","labels"],"motion":["node-stagger","packet-travel","signal-pulse"],"safeTitleArea":{"x":0.1,"y":0.08,"width":0.8,"height":0.2}},
+    {"id":"interface-demo","purpose":"show a product or interface interaction","layers":["device-frame","ui-panel","cursor","click-feedback","annotation"],"motion":["screen-enter","cursor-path","click-feedback","panel-reveal"],"safeTitleArea":{"x":0.08,"y":0.08,"width":0.84,"height":0.18}},
+    {"id":"data-visualization","purpose":"explain quantities, comparisons, or change","layers":["chart-axis","data-marks","value-labels","callout"],"motion":["axis-draw","mark-build","value-count","callout-focus"],"safeTitleArea":{"x":0.1,"y":0.08,"width":0.8,"height":0.2}},
+    {"id":"concept-metaphor","purpose":"make an abstract concept tangible","layers":["metaphor-object","environment","motion-trail","concept-label"],"motion":["object-transform","orbit","reveal"],"safeTitleArea":{"x":0.1,"y":0.08,"width":0.8,"height":0.2}}
+  ]
+}

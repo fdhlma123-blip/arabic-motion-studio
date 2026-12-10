@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "profiles": {
+    "editorial-ink": {"mood":"confident editorial","background":"warm-paper","palette":["#171717","#f4efe6","#c85d3a"],"surface":"flat","shapeLanguage":"typographic-grid","lighting":"none","contrast":"high","typeScale":"editorial"},
+    "signal-blueprint": {"mood":"technical clarity","background":"deep-blueprint","palette":["#071a2d","#19c5c5","#f5c66a"],"surface":"diagrammatic","shapeLanguage":"technical-lines-and-nodes","lighting":"subtle-glow","contrast":"high","typeScale":"utility"},
+    "warm-product": {"mood":"approachable product demonstration","background":"soft-gradient","palette":["#241b32","#f4a261","#f6f0e8"],"surface":"layered-ui","shapeLanguage":"rounded-interface","lighting":"soft-shadow","contrast":"high","typeScale":"product-ui"}
+  }
+}
