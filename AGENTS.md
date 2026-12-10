@@ -26,6 +26,11 @@ Build original, professional Arabic-first motion-graphics and explainer videos. 
 - Validate WAV codec, sample rate, channels, duration, subtitle order, overlap, bounds, RTL direction, and Arabic diacritics before rendering.
 - Never make cloud TTS, paid APIs, or external voice services a required production dependency.
 
+## Motion timeline contract
+- All render-critical animation is driven by a deterministic, seekable timeline in integer milliseconds.
+- No wall-clock timers for scene state. Every seek must reconstruct the complete visual state, including visibility, transforms, click states, and captions.
+- Scene events and subtitle cues must be validated for bounds, ordering, and overlap before render.
+
 ## Engineering constraints
 - No paid APIs, SaaS dependencies, API keys, or external runtime services unless the user explicitly approves them.
 - Prefer reproducible, pinned dependencies and open formats.
