@@ -1,12 +1,6 @@
 name: HyperFrames Arabic Proof of Concept
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - ".github/workflows/engine-smoke.yml"
-      - "projects/arabic-rtl-poc/**"
-      - "docs/ENGINE_*.md"
   pull_request:
     paths:
       - ".github/workflows/engine-smoke.yml"
@@ -127,7 +121,11 @@ jobs:
           name: arabic-rtl-poc
           path: |
             projects/arabic-rtl-poc/out/arabic-rtl-poc.mp4
-            projects/arabic-rtl-poc/out/probe.json\n            projects/arabic-rtl-poc/out/performance.txt\n            projects/arabic-rtl-poc/out/reproducibility.txt\n            projects/arabic-rtl-poc/out/first-hashes.txt\n            projects/arabic-rtl-poc/out/repeat-hashes.txt
+            projects/arabic-rtl-poc/out/probe.json
+            projects/arabic-rtl-poc/out/performance.txt
+            projects/arabic-rtl-poc/out/reproducibility.txt
+            projects/arabic-rtl-poc/out/first-hashes.txt
+            projects/arabic-rtl-poc/out/repeat-hashes.txt
             projects/arabic-rtl-poc/out/ssim.log
             projects/arabic-rtl-poc/out/review-frame.png
           if-no-files-found: error
