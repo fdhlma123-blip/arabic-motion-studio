@@ -33,6 +33,8 @@ For every engine, library, icon set, font, sound, image, template, or copied cod
 - FFmpeg is supplied by the runner OS for the initial POC. Record its build configuration and codec support; codec patent obligations are separate from the software license.
 - Fonts, icons, sound, and visual assets require their own independent license records.
 
+| Noto Naskh Arabic | Fontsource package 5.3.0; CI fetches pinned WOFF2 files | SIL OFL-1.1 | Google Fonts metadata and package license; license copied to assets/fonts | Adopted for Arabic POC; no font binary committed yet |
+
 ## Phase 1 status
 No third-party runtime code or creative assets have been vendored. No upstream license compatibility claim is made for an unreviewed dependency.
 
