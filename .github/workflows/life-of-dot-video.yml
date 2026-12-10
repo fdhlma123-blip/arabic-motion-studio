@@ -83,9 +83,11 @@ jobs:
           const d=JSON.parse(fs.readFileSync('out/probe.json','utf8'));
           const v=d.streams.find(x=>x.codec_type==='video');
           const duration=Number(d.format.duration);
+          const a=d.streams.find(x=>x.codec_type==='audio');
           if(!v || v.codec_name!=='h264' || v.width!==1080 || v.height!==1920 || !String(v.avg_frame_rate).startsWith('30/')) throw new Error('Unexpected video stream: '+JSON.stringify(v));
+          if(!a || a.codec_name!=='aac' || Number(a.sample_rate)!==48000) throw new Error('Expected AAC 48kHz score track: '+JSON.stringify(a));
           if(duration<54.7 || duration>55.3) throw new Error('Expected 55s duration, got '+duration);
-          console.log(JSON.stringify({codec:v.codec_name,width:v.width,height:v.height,fps:v.avg_frame_rate,duration,audio:d.streams.some(x=>x.codec_type==='audio')},null,2));
+          console.log(JSON.stringify({codec:v.codec_name,width:v.width,height:v.height,fps:v.avg_frame_rate,duration,audio:a},null,2));
           NODE
           for t in 2 7 12 18 25 32 39 44 50 54; do ffmpeg -y -ss "$t" -i out/life-of-dot-final.mp4 -frames:v 1 "out/review-$t.png"; done
       - uses: actions/upload-artifact@v4
