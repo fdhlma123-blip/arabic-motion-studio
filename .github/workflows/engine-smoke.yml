@@ -1,6 +1,12 @@
 name: HyperFrames Arabic Proof of Concept
 
 on:
+  push:
+    branches: ["phase-2/hyperframes-evaluation"]
+    paths:
+      - ".github/workflows/engine-smoke.yml"
+      - "projects/arabic-rtl-poc/**"
+      - "docs/ENGINE_*.md"
   pull_request:
     paths:
       - ".github/workflows/engine-smoke.yml"
@@ -35,7 +41,7 @@ jobs:
       - name: Install FFmpeg and Arabic fonts
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg fonts-noto-core
+          sudo apt-get install --yes ffmpeg
           ffmpeg -version
           ffprobe -version
           fc-match "Noto Naskh Arabic" -f "%{family}\n"
@@ -45,6 +51,17 @@ jobs:
           node --version
           npx --yes --package=hyperframes@0.10.29 hyperframes --version
           npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
+
+      - name: Fetch pinned Noto Naskh Arabic font files under OFL-1.1
+        run: |
+          FONT_TGZ="$(npm pack @fontsource/noto-naskh-arabic@5.3.0 --pack-destination "$RUNNER_TEMP" --silent)"
+          mkdir -p "$RUNNER_TEMP/noto-font" projects/arabic-rtl-poc/assets/fonts
+          tar -xzf "$RUNNER_TEMP/$FONT_TGZ" -C "$RUNNER_TEMP/noto-font"
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-400-normal.woff2" projects/arabic-rtl-poc/assets/fonts/
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-700-normal.woff2" projects/arabic-rtl-poc/assets/fonts/
+          test -s projects/arabic-rtl-poc/assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2
+          test -s projects/arabic-rtl-poc/assets/fonts/noto-naskh-arabic-arabic-700-normal.woff2
+          sha256sum projects/arabic-rtl-poc/assets/fonts/*.woff2
 
       - name: Create local audio fixture
         working-directory: projects/arabic-rtl-poc
@@ -113,7 +130,9 @@ jobs:
           }
           console.log(JSON.stringify({video, audio, duration}, null, 2));
           NODE
-          ffmpeg -y -ss 3 -i out/arabic-rtl-poc.mp4 -frames:v 1 out/review-frame.png
+          ffmpeg -y -ss 0.5 -i out/arabic-rtl-poc.mp4 -frames:v 1 out/review-frame-0.5.png
+          ffmpeg -y -ss 3 -i out/arabic-rtl-poc.mp4 -frames:v 1 out/review-frame-3.png
+          ffmpeg -y -ss 5.3 -i out/arabic-rtl-poc.mp4 -frames:v 1 out/review-frame-5.3.png
 
       - name: Upload proof-of-concept render
         uses: actions/upload-artifact@v4
@@ -127,6 +146,8 @@ jobs:
             projects/arabic-rtl-poc/out/first-hashes.txt
             projects/arabic-rtl-poc/out/repeat-hashes.txt
             projects/arabic-rtl-poc/out/ssim.log
-            projects/arabic-rtl-poc/out/review-frame.png
+            projects/arabic-rtl-poc/out/review-frame-0.5.png
+            projects/arabic-rtl-poc/out/review-frame-3.png
+            projects/arabic-rtl-poc/out/review-frame-5.3.png
           if-no-files-found: error
           retention-days: 7
