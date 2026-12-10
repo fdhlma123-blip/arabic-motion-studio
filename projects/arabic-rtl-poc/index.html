@@ -116,12 +116,10 @@
         byId("cursor").style.opacity = String(clamp((currentTime - 2.4) / .15));
         byId("cursor").style.transform = `translate(${750 * cursorP}px,${20 * cursorP}px) scale(${clickScale})`;
 
-        const ringP = clamp(currentTime - 4.35);
-        byId("click-ring").style.opacity = String(.9 * (1 - ringP));
-        byId("click-ring").style.transform = `scale(${.45 + 1.25 * ringP})`;
-
-        const pulse = currentTime < 4.4 ? 0 : (1 - Math.cos(2 * Math.PI * ((currentTime - 4.4) / .8))) / 2;
-        byId("continue-button").style.boxShadow = `0 16px ${45 + 35 * pulse}px rgba(0,220,230,${.22 + .5 * pulse})`;
+        const clicked = currentTime >= 4.4 && currentTime < 4.85;
+        byId("click-ring").style.opacity = clicked ? "1" : "0";
+        byId("click-ring").style.transform = "scale(1)";
+        byId("continue-button").style.background = clicked ? "#087b89" : "#0c9eac";
         byId("subtitle").style.opacity = String(clamp((currentTime - .25) / .6));
       }
 
