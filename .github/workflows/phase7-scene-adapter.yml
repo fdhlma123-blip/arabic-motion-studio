@@ -1,0 +1,38 @@
+name: Phase 7 Scene HTML Adapter
+on:
+  pull_request:
+    paths:
+      - "engine/motion/scene-html-adapter.js"
+      - "scripts/render_scene_html.js"
+      - "tests/scene-html-adapter.test.cjs"
+      - "projects/internet-journey/content.json"
+      - ".github/workflows/phase7-scene-adapter.yml"
+  push:
+    branches: ["phase-7/scene-html-adapter"]
+    paths:
+      - "engine/motion/scene-html-adapter.js"
+      - "scripts/render_scene_html.js"
+      - "tests/scene-html-adapter.test.cjs"
+      - "projects/internet-journey/content.json"
+      - ".github/workflows/phase7-scene-adapter.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Compile five-scene project to standalone RTL HTML
+        run: node scripts/render_scene_html.js projects/internet-journey/content.json "$RUNNER_TEMP/internet-journey/index.html"
+      - name: Run adapter and compiler tests
+        run: node --test tests/scene-html-adapter.test.cjs tests/content-to-scene.test.cjs tests/scene-system.test.cjs
+      - name: Verify generated HTML contract
+        run: |
+          test -s "$RUNNER_TEMP/internet-journey/index.html"
+          grep -q '<html lang="ar" dir="rtl">' "$RUNNER_TEMP/internet-journey/index.html"
+          grep -q 'window.__setTime' "$RUNNER_TEMP/internet-journey/index.html"
