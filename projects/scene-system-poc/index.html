@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=1920, initial-scale=1">
+<title>نموذج المشاهد المتعددة — Arabic Motion Studio</title>
+<style>
+@font-face{font-family:NotoArabic;src:url("assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2") format("woff2");font-weight:400}
+@font-face{font-family:NotoArabic;src:url("assets/fonts/noto-naskh-arabic-arabic-700-normal.woff2") format("woff2");font-weight:700}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#101522;color:#fff;font-family:NotoArabic,serif}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#101522}
+.scene{position:absolute;inset:0;overflow:hidden;opacity:0;transform:translateX(0);will-change:transform,opacity}
+.scene-opening{background:#f4efe6;color:#171717}
+.scene-journey{background:radial-gradient(ellipse at 50% 52%,#123b51 0%,#071a2d 65%);color:#f3fbff}
+.scene-interaction{background:radial-gradient(ellipse at 70% 25%,#49335e 0%,#241b32 65%);color:#f6f0e8}
+.eyebrow{position:absolute;top:118px;right:150px;font-size:26px;letter-spacing:.02em;opacity:.7}
+.hero-title{position:absolute;top:270px;right:150px;width:1000px;font-size:94px;line-height:1.35;font-weight:700;opacity:0}
+.hero-title em{font-style:normal;color:#c85d3a}
+.hero-sub{position:absolute;top:570px;right:160px;font-size:34px;color:#5a554e;opacity:0}
+.hero-orbit{position:absolute;width:570px;height:570px;border:2px solid rgba(200,93,58,.28);border-radius:50%;left:260px;top:240px;opacity:.8}
+.hero-orbit:before,.hero-orbit:after{content:"";position:absolute;border:2px solid rgba(200,93,58,.3);border-radius:50%;inset:70px;transform:rotate(55deg) scaleX(.55)}
+.hero-orbit:after{inset:145px;transform:rotate(-35deg) scaleX(.5)}
+.hero-core{position:absolute;width:130px;height:130px;border-radius:34px;background:#c85d3a;left:480px;top:460px;box-shadow:0 28px 65px rgba(200,93,58,.28)}
+.journey-grid{position:absolute;inset:0;opacity:.15;background-image:linear-gradient(rgba(95,205,218,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(95,205,218,.22) 1px,transparent 1px);background-size:70px 70px}
+.journey-title{position:absolute;top:120px;right:150px;font-size:68px;font-weight:700}
+.journey-caption{position:absolute;top:220px;right:155px;font-size:28px;color:#a8cbd7}
+.route{position:absolute;left:290px;right:290px;top:585px;height:5px;border-radius:8px;background:rgba(88,206,213,.35)}
+.route:after{content:"";position:absolute;inset:-5px 0;background:linear-gradient(90deg,transparent,#38d5d0,transparent);filter:blur(8px)}
+.node{position:absolute;top:440px;width:210px;height:260px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;opacity:0;transform:translateY(45px) scale(.85)}
+.node svg{width:140px;height:140px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.3))}
+.node span{font-size:27px;color:#d8edf3}
+.node-a{left:260px}.node-b{left:850px}.node-c{right:260px}
+.packet{position:absolute;left:360px;top:568px;width:32px;height:32px;border-radius:10px;background:#f5c66a;box-shadow:0 0 35px #f5c66a;opacity:0}
+.interaction-title{position:absolute;top:115px;right:150px;font-size:68px;font-weight:700}
+.interaction-note{position:absolute;top:220px;right:155px;font-size:28px;color:#d6c9e3}
+.window{position:absolute;left:390px;top:345px;width:1120px;height:480px;border-radius:30px;background:#f8f5f1;color:#211a2a;box-shadow:0 45px 100px rgba(0,0,0,.32);overflow:hidden;opacity:0;transform:translateY(55px) scale(.94)}
+.window-bar{height:72px;background:#e9e2ec;display:flex;align-items:center;padding:0 34px;gap:13px}
+.dot{width:14px;height:14px;border-radius:50%;background:#c7b8d1}
+.window-content{padding:55px 75px;direction:rtl}
+.window-content h2{font-size:42px;margin:0 0 12px}
+.window-content p{font-size:25px;color:#756b7a;margin:0 0 42px}
+.field{height:64px;border:2px solid #ddd4e3;border-radius:14px;margin-bottom:18px;padding:13px 22px;font-size:23px;color:#8c8191}
+.cta{position:absolute;left:95px;bottom:52px;border:0;border-radius:15px;background:#c85d3a;color:#fff;padding:17px 48px;font:700 26px NotoArabic}
+.cursor{position:absolute;left:1020px;top:570px;width:74px;height:104px;opacity:0;z-index:5}
+.click-ring{position:absolute;left:570px;top:720px;width:95px;height:95px;border:5px solid #f5c66a;border-radius:50%;opacity:0;transform:scale(.3)}
+.subtitle{position:absolute;left:230px;right:230px;bottom:52px;min-height:74px;padding:10px 28px;text-align:center;font-size:31px;line-height:1.5;background:rgba(4,9,17,.88);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:16px;opacity:0;z-index:20}
+.scene-opening .subtitle{background:rgba(23,23,23,.9)}
+.scene-interaction .subtitle{background:rgba(19,12,28,.9)}
+</style></head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-width="1920" data-height="1080" data-duration="18">
+<section class="scene scene-opening" id="scene-opening">
+ <div class="hero-orbit" id="hero-orbit"></div><div class="hero-core" id="hero-core"></div>
+ <div class="eyebrow">ARABIC MOTION STUDIO · VISUAL STORYTELLING</div>
+ <div class="hero-title" id="hero-title">الفكرة لا تُشرح<br>بالكلمات فقط،<br><em>بل تُرى وتتحرك.</em></div>
+ <div class="hero-sub" id="hero-sub">كل مفهوم له صورة، وكل حركة لها معنى.</div>
+ <div class="subtitle" id="subtitle-opening"></div>
+</section>
+<section class="scene scene-journey" id="scene-journey">
+ <div class="journey-grid"></div>
+ <div class="journey-title">من الفكرة إلى الفهم</div><div class="journey-caption">نحوّل المفاهيم المجردة إلى رحلة بصرية واضحة</div>
+ <div class="route"></div>
+ <div class="node node-a" id="node-a"><svg viewBox="0 0 140 140"><rect x="27" y="12" width="86" height="116" rx="18" fill="#0d3148" stroke="#4bd7d1" stroke-width="5"/><path d="M45 40h50M45 58h50M45 76h30" stroke="#a5f5eb" stroke-width="5" stroke-linecap="round"/></svg><span>الفكرة</span></div>
+ <div class="node node-b" id="node-b"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="48" fill="#0d3148" stroke="#4bd7d1" stroke-width="5"/><path d="M70 28v84M28 70h84M42 42l56 56M98 42L42 98" stroke="#a5f5eb" stroke-width="4" stroke-linecap="round"/></svg><span>الشرح البصري</span></div>
+ <div class="node node-c" id="node-c"><svg viewBox="0 0 140 140"><path d="M70 12L126 116H14Z" fill="#0d3148" stroke="#f5c66a" stroke-width="5"/><path d="M70 48v34M70 98v2" stroke="#f5c66a" stroke-width="7" stroke-linecap="round"/></svg><span>الفهم</span></div>
+ <div class="packet" id="journey-packet"></div><div class="subtitle" id="subtitle-journey"></div>
+</section>
+<section class="scene scene-interaction" id="scene-interaction">
+ <div class="interaction-title">تفاعل يشرح الفكرة</div><div class="interaction-note">الحركة مرتبطة بالحدث وليست زينة عشوائية</div>
+ <div class="window" id="demo-window"><div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="window-content"><h2>ابدأ رحلتك الآن</h2><p>واجهة توضيحية تتفاعل مع توقيت المشهد.</p><div class="field">البريد الإلكتروني</div><div class="field">كلمة المرور</div><button class="cta" id="demo-button">متابعة</button></div></div>
+ <svg class="cursor" id="demo-cursor" viewBox="0 0 80 110"><path d="M7 4L7 85L27 65L43 103L59 96L43 57L74 55Z" fill="#fff" stroke="#21172c" stroke-width="6" stroke-linejoin="round"/></svg>
+ <div class="click-ring" id="demo-ring"></div><div class="subtitle" id="subtitle-interaction"></div>
+</section>
+</div>
+<script src="assets/js/scene-project.js"></script>
+<script src="assets/js/design-profiles.js"></script>
+<script src="assets/js/scene-system.js"></script>
+<script src="assets/js/subtitle-track.js"></script>
+<script>
+(()=> {
+ const project=window.__SCENE_PROJECT, profiles=window.__DESIGN_PROFILES.profiles;
+ const sceneApi=window.ArabicMotionScenes, byId=id=>document.getElementById(id);
+ const scenes={opening:byId("scene-opening"),journey:byId("scene-journey"),interaction:byId("scene-interaction")};
+ let now=0;
+ function reveal(id,p,dy=45){const el=byId(id);el.style.opacity=String(p);el.style.transform="translateY("+Math.round(dy*(1-p))+"px) scale("+(0.94+.06*p)+")";}
+ function seek(seconds){
+  now=Math.max(0,Math.min(18,seconds));
+  const state=sceneApi.evaluate(project,now*1000);
+  Object.values(scenes).forEach(el=>{el.style.opacity="0";el.style.transform="translateX(0)";});
+  for(const active of state.scenes){const el=scenes[active.id];if(el)el.style.opacity="1";}
+  for(const tr of state.transitions){
+   const style=sceneApi.transitionStyle(tr,tr.progress),from=scenes[tr.from],to=scenes[tr.to];
+   if(from){from.style.opacity=String(style.outgoingOpacity);from.style.transform="translateX("+style.outgoingX+"%)";}
+   if(to){to.style.opacity=String(style.incomingOpacity);to.style.transform="translateX("+style.incomingX+"%)";}
+  }
+  const opening=state.scenes.find(s=>s.id==="opening");
+  if(opening){const p=Math.min(1,opening.localMs/1050);reveal("hero-title",p,65);reveal("hero-sub",Math.max(0,Math.min(1,(opening.localMs-900)/800)),22);byId("hero-orbit").style.transform="rotate("+(-opening.localMs*.012)+"deg)";byId("hero-core").style.transform="scale("+(1+.035*Math.sin(opening.localMs/260))+")";}
+  const journey=state.scenes.find(s=>s.id==="journey");
+  if(journey){
+   const t=journey.localMs;
+   reveal("node-a",Math.min(1,t/650));reveal("node-b",Math.min(1,Math.max(0,(t-650)/700)));reveal("node-c",Math.min(1,Math.max(0,(t-1350)/700)));
+   const packet=byId("journey-packet"),q=Math.max(0,Math.min(1,(t-1800)/4700));
+   packet.style.opacity=String(t>=1800&&t<6800?1:0);packet.style.transform="translateX("+Math.round(1180*q)+"px)";
+  }
+  const interaction=state.scenes.find(s=>s.id==="interaction");
+  if(interaction){
+   const t=interaction.localMs;reveal("demo-window",Math.min(1,t/950),60);
+   const cursor=byId("demo-cursor"),p=Math.max(0,Math.min(1,(t-1450)/2300));
+   cursor.style.opacity=String(t>=1450&&t<4300?1:0);cursor.style.transform="translate("+Math.round(-480*p)+"px, "+Math.round(100*p)+"px)";
+   const clicked=t>=3800&&t<4400;byId("demo-button").style.transform=clicked?"scale(.94)":"scale(1)";
+   byId("demo-ring").style.opacity=clicked?"1":"0";byId("demo-ring").style.transform=clicked?"scale(1)":"scale(.3)";
+  }
+  ArabicMotionSubtitles.apply(project.subtitleCues,now*1000,byId("subtitle-opening"));
+  const cue=ArabicMotionSubtitles.cueAtTime(project.subtitleCues,now*1000);
+  for(const id of ["subtitle-journey","subtitle-interaction"]){const el=byId(id);el.textContent=cue?cue.text:"";el.style.opacity=cue?"1":"0";el.dir="rtl";el.lang="ar";}
+ }
+ window.__timelines=window.__timelines||{};
+ window.__timelines.root={play(){},pause(){},seek,time(){return now},duration(){return 18},isActive(){return false}};
+ window.__sceneProfiles=profiles;seek(0);
+})();
+</script>
+</body></html>
