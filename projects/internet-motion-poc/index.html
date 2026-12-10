@@ -55,7 +55,7 @@ byId("headline").style.opacity=String(s.title);byId("headline").style.transform=
 for(const [id,p] of [["device",s.device],["router",s.router],["server",s.server]]){const el=byId(id);el.style.opacity=String(p);el.style.transform="translateY("+Math.round(70*(1-p))+"px) scale("+(0.84+.16*p)+")";}
 const request=byId("request-packet");request.style.opacity=String(now>=1.8&&now<3.9?1:0);request.style.transform="translateX("+Math.round(1370*s.request)+"px)";
 const response=byId("response-packet");response.style.opacity=String(now>=5.5&&now<7.6?1:0);response.style.transform="translateX("+Math.round(1370*(1-s.response))+"px)";
-const cursor=byId("cursor");cursor.style.opacity=String(now>=6.5&&now<8.3?1:0);cursor.style.transform="translate("+Math.round(1120*s.cursor)+"px, "+Math.round(90*s.cursor)+"px)";
+const cursor=byId("cursor");cursor.style.opacity=String(now>=6.5&&now<8.3?1:0);cursor.style.transform="translate("+Math.round(1200*s.cursor)+"px, "+Math.round(170*s.cursor)+"px)";
 byId("continue-button").style.opacity=String(now>=6.5?1:0);byId("continue-button").style.transform=s.click?"scale(.94)":"scale(1)";
 byId("click-ring").style.opacity=s.click?"1":"0";byId("click-ring").style.transform=s.click?"scale(1)":"scale(.45)";
 byId("result").style.opacity=String(s.result);byId("result").style.transform="translateY("+Math.round(28*(1-s.result))+"px)";
