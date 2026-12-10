@@ -77,14 +77,14 @@ jobs:
         working-directory: projects/arabic-rtl-poc
         run: |
           start=$(date +%s)
-          npx --yes --package=hyperframes@0.10.29 hyperframes render --workers 1 --output out/arabic-rtl-poc.mp4
+          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/arabic-rtl-poc.mp4
           elapsed=$(($(date +%s) - start))
           printf "render_seconds=%s\\noutput_duration_seconds=6\\nresolution=1920x1080\\nframe_rate=30\\n" "$elapsed" > out/performance.txt
 
       - name: Repeat render and compare frame hashes
         working-directory: projects/arabic-rtl-poc
         run: |
-          npx --yes --package=hyperframes@0.10.29 hyperframes render --workers 1 --output out/arabic-rtl-poc-repeat.mp4
+          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/arabic-rtl-poc-repeat.mp4
           ffmpeg -v error -i out/arabic-rtl-poc.mp4 -map 0:v -f framemd5 out/first.framemd5
           ffmpeg -v error -i out/arabic-rtl-poc-repeat.mp4 -map 0:v -f framemd5 out/repeat.framemd5
           grep -v '^#' out/first.framemd5 > out/first-hashes.txt
