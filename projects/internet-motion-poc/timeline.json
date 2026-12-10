@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "internet-journey-motion-poc",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "durationMs": 10000,
+  "direction": "rtl",
+  "events": [
+    {"id":"title","type":"title.enter","startMs":0,"endMs":1400,"target":"headline"},
+    {"id":"device","type":"icon.enter","startMs":700,"endMs":1700,"target":"device"},
+    {"id":"request","type":"packet.travel","startMs":1800,"endMs":3900,"target":"request-packet"},
+    {"id":"router","type":"icon.enter","startMs":3000,"endMs":4300,"target":"router"},
+    {"id":"server","type":"icon.enter","startMs":4100,"endMs":5500,"target":"server"},
+    {"id":"response","type":"packet.travel","startMs":5500,"endMs":7600,"target":"response-packet"},
+    {"id":"cursor","type":"cursor.move","startMs":6500,"endMs":8200,"target":"cursor"},
+    {"id":"click","type":"button.click","startMs":7900,"endMs":8450,"target":"continue-button"},
+    {"id":"result","type":"result.enter","startMs":8300,"endMs":9700,"target":"result"}
+  ],
+  "subtitleCues": [
+    {"id":"s1","startMs":350,"endMs":2200,"text":"يبدأ الطلب من جهازك."},
+    {"id":"s2","startMs":2250,"endMs":4500,"text":"يمر عبر الشبكة والموجه."},
+    {"id":"s3","startMs":4550,"endMs":6900,"text":"يصل إلى الخادم لمعالجة الطلب."},
+    {"id":"s4","startMs":7000,"endMs":9800,"text":"ثم تعود النتيجة إلى شاشتك."}
+  ]
+}
