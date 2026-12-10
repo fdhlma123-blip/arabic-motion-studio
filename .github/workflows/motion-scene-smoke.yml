@@ -89,6 +89,34 @@ jobs:
           NODE
           for t in 1 3.5 5 7.5 8.1 9; do ffmpeg -y -ss "$t" -i out/internet-motion-poc.mp4 -frames:v 1 "out/review-$t.png"; done
           ffmpeg -i out/internet-motion-poc.mp4 -map 0:v -f framemd5 out/frame-hashes.txt
+      - name: Prepare reusable multi-scene composition
+        run: |
+          mkdir -p projects/scene-system-poc/assets/fonts projects/scene-system-poc/assets/js projects/scene-system-poc/out
+          cp projects/internet-motion-poc/assets/fonts/*.woff2 projects/scene-system-poc/assets/fonts/
+          cp engine/motion/scene-system.js projects/scene-system-poc/assets/js/scene-system.js
+          cp engine/subtitles/subtitle-track.js projects/scene-system-poc/assets/js/subtitle-track.js
+          node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('projects/scene-system-poc/scene-project.json','utf8')); fs.writeFileSync('projects/scene-system-poc/assets/js/scene-project.js','window.__SCENE_PROJECT = '+JSON.stringify(p)+';\\n'); const d=JSON.parse(fs.readFileSync('projects/scene-system-poc/design-profiles.json','utf8')); fs.writeFileSync('projects/scene-system-poc/assets/js/design-profiles.js','window.__DESIGN_PROFILES = '+JSON.stringify(d)+';\\n');"
+      - name: Validate and render reusable multi-scene composition
+        working-directory: projects/scene-system-poc
+        run: |
+          npx --yes --package=hyperframes@0.10.29 hyperframes check --json
+          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/scene-system-multiscene-poc.mp4
+      - name: Verify multi-scene MP4 and capture transition frames
+        working-directory: projects/scene-system-poc
+        run: |
+          test -s out/scene-system-multiscene-poc.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate -show_entries format=duration -of json out/scene-system-multiscene-poc.mp4 > out/probe.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const d=JSON.parse(fs.readFileSync('out/probe.json','utf8'));
+          const v=d.streams.find(x=>x.codec_type==='video');
+          const duration=Number(d.format.duration);
+          if(!v||v.codec_name!=='h264'||v.width!==1920||v.height!==1080||!String(v.avg_frame_rate).startsWith('30/')) throw new Error('Unexpected multi-scene video stream');
+          if(duration<17.8||duration>18.2) throw new Error('Unexpected multi-scene duration '+duration);
+          console.log(JSON.stringify({video:v,duration},null,2));
+          NODE
+          for t in 1 3.9 4.2 7 10.5 10.8 14 17; do ffmpeg -y -ss "$t" -i out/scene-system-multiscene-poc.mp4 -frames:v 1 "out/review-$t.png"; done
+          ffmpeg -i out/scene-system-multiscene-poc.mp4 -map 0:v -f framemd5 out/frame-hashes.txt
       - uses: actions/upload-artifact@v4
         with:
           name: internet-motion-scene-poc
@@ -97,5 +125,9 @@ jobs:
             projects/internet-motion-poc/out/probe.json
             projects/internet-motion-poc/out/review-*.png
             projects/internet-motion-poc/out/frame-hashes.txt
+            projects/scene-system-poc/out/scene-system-multiscene-poc.mp4
+            projects/scene-system-poc/out/probe.json
+            projects/scene-system-poc/out/review-*.png
+            projects/scene-system-poc/out/frame-hashes.txt
           if-no-files-found: error
           retention-days: 7
