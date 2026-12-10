@@ -26,7 +26,14 @@
       else for (const [j, visual] of beat.visuals.entries()) {
         if (!visual || typeof visual.target !== "string" || !visual.target.trim()) errors.push("beats[" + i + "].visuals[" + j + "] target is required");
         if (!visual.action || typeof visual.action !== "string") errors.push("beats[" + i + "].visuals[" + j + "] action is required");
+        if (visual && (visual.startMs !== undefined || visual.endMs !== undefined)) {
+          const start = visual.startMs === undefined ? beat.startMs : visual.startMs;
+          const end = visual.endMs === undefined ? beat.endMs : visual.endMs;
+          if (!Number.isInteger(start) || !Number.isInteger(end) || start < beat.startMs || end > beat.endMs || end <= start)
+            errors.push("beats[" + i + "].visuals[" + j + "] interval must fit inside its beat");
+        }
       }
+    }
     }
     return errors;
   }
@@ -49,7 +56,7 @@
     }
     return {
       schemaVersion:"1.0",id:content.id,durationMs:content.durationMs,scenes,transitions,
-      subtitleCues:content.beats.map((b,i)=>({id:"caption-"+(i+1),startMs:b.startMs,endMs:b.endMs,text:b.subtitle})),
+      subtitleCues:content.beats.map((b,i)=>({id:"caption-"+(i+1),startMs:b.startMs,endMs:Math.min(b.endMs,content.beats[i+1]?content.beats[i+1].startMs:content.durationMs),text:b.subtitle})),
       narrationBeats:content.beats.map(b=>({id:b.id,startMs:b.startMs,endMs:b.endMs,text:b.narration})),
       visualBeats:content.beats.flatMap(b=>b.visuals.map((v,i)=>({id:b.id+"-visual-"+(i+1),sceneId:b.id,startMs:v.startMs===undefined?b.startMs:v.startMs,endMs:v.endMs===undefined?b.endMs:v.endMs,target:v.target,action:v.action,label:v.label||""})))
     };
