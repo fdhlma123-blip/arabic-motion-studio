@@ -1,0 +1,52 @@
+name: Phase 6 Content and Voice Contract
+on:
+  push:
+    branches: ["phase-6/content-to-scene-audio-contract"]
+    paths:
+      - "engine/motion/content-to-scene.js"
+      - "projects/internet-journey/**"
+      - "scripts/compile_content.js"
+      - "scripts/validate_voice_wav.py"
+      - "tests/content-to-scene.test.cjs"
+      - ".github/workflows/phase6-content-audio.yml"
+  pull_request:
+    paths:
+      - "engine/motion/content-to-scene.js"
+      - "projects/internet-journey/**"
+      - "scripts/compile_content.js"
+      - "scripts/validate_voice_wav.py"
+      - "tests/content-to-scene.test.cjs"
+      - ".github/workflows/phase6-content-audio.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase6-content-audio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes ffmpeg
+      - name: Compile authored Arabic explainer
+        run: |
+          node scripts/compile_content.js projects/internet-journey/content.json projects/internet-journey/compiled/scene-project.json
+          node -e "const p=require('./projects/internet-journey/compiled/scene-project.json'); const s=require('./engine/motion/scene-system.js'); const errors=s.validate(p); if(errors.length) throw new Error(errors.join('; ')); console.log(JSON.stringify({scenes:p.scenes.length,transitions:p.transitions.length,captions:p.subtitleCues.length,visuals:p.visualBeats.length}));"
+      - name: Run compiler and scene tests
+        run: node --test tests/content-to-scene.test.cjs tests/scene-system.test.cjs
+      - name: Generate synthetic WAV fixture and validate input contract
+        run: |
+          mkdir -p "$RUNNER_TEMP/voice-fixture"
+          ffmpeg -y -f lavfi -i "sine=frequency=440:duration=30:sample_rate=48000" -ac 1 -c:a pcm_s16le "$RUNNER_TEMP/voice-fixture/voice.wav"
+          python scripts/validate_voice_wav.py "$RUNNER_TEMP/voice-fixture/voice.wav" projects/internet-journey/compiled/scene-project.json
