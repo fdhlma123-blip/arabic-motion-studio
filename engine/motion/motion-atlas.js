@@ -19,11 +19,11 @@ impacts:["pop","shockwave","flash","snap","particle-burst","elastic-snap","freez
 typography:["word-by-word","letter-by-letter","line-slide","cascade","elastic","typewriter","word-pop","mask-reveal","wave","scramble","glitch","karaoke-highlight","slot-roll","flip-letters","tracking-expand","underline-draw","box-highlight","counter-roll","subtitle-pop"]
 };
 const semanticRules=[
-{when:["sequence","journey","process","route","network","flow"],template:"process-route",entrance:"stagger",accent:"packet-travel"},
-{when:["interface","app","website","click","button","login","screen"],template:"interface-demo",entrance:"mask-reveal",accent:"cursor-path"},
-{when:["data","number","statistics","compare","growth","percentage"],template:"data-visualization",entrance:"stroke-draw",accent:"counter-roll"},
-{when:["abstract","idea","concept","imagination","invisible"],template:"concept-metaphor",entrance:"assemble",accent:"parallax"},
-{when:["title","opening","hook","conclusion","key"],template:"hero-statement",entrance:"word-pop",accent:"stagger"}
+{when:["sequence","journey","process","route","network","flow","رحلة","الشبكة","الشبكات","مسار","تدفق","خطوات"],template:"process-route",entrance:"stagger",accent:"packet-travel"},
+{when:["interface","app","website","click","button","login","screen","واجهة","تطبيق","موقع","نقر","زر","تسجيل الدخول","شاشة"],template:"interface-demo",entrance:"mask-reveal",accent:"cursor-path"},
+{when:["data","number","statistics","compare","growth","percentage","بيانات","أرقام","إحصائيات","مقارنة","نمو","نسبة"],template:"data-visualization",entrance:"stroke-draw",accent:"counter-roll"},
+{when:["abstract","idea","concept","imagination","invisible","مجرد","فكرة","مفهوم","غير مرئي"],template:"concept-metaphor",entrance:"assemble",accent:"parallax"},
+{when:["title","opening","hook","conclusion","key","عنوان","افتتاح","خلاصة","نتيجة"],template:"hero-statement",entrance:"word-pop",accent:"stagger"}
 ];
 function progress(startMs,endMs,timeMs){if(![startMs,endMs,timeMs].every(Number.isFinite)||endMs<=startMs)return 0;return clamp((timeMs-startMs)/(endMs-startMs));}
 function ease(name,p){const fn=easings[name||"cubicOut"];if(!fn)throw new TypeError("Unknown easing: "+name);return fn(clamp(p));}
