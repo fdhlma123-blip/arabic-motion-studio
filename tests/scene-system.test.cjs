@@ -41,5 +41,5 @@ test("fixture references registered templates and design profiles", () => {
     assert.ok(design.profiles[scene.profile], "unknown design profile " + scene.profile);
   }
   assert.equal(project.subtitleCues.length, 3);
-  assert.ok(project.subtitleCues.every(cue => !/[\\u064B-\\u065F\\u0670]/u.test(cue.text)));
+  assert.ok(project.subtitleCues.every(cue => !/[\u064B-\u065F\u0670]/u.test(cue.text)));
 });
