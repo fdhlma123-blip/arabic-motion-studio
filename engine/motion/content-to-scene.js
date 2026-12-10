@@ -34,7 +34,6 @@
         }
       }
     }
-    }
     return errors;
   }
   function compile(content, options = {}) {
