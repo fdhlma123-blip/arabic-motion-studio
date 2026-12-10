@@ -1,0 +1,112 @@
+name: Four AI Tools 60s Vertical Render
+on:
+  push:
+    branches: ["feat/4-ai-tools-weekly"]
+    paths:
+      - "projects/four-ai-tools/**"
+      - ".github/workflows/four-ai-tools-weekly.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HF_DE_PARALLEL_ROUTER: "false"
+      HF_CAPTURE_PARALLEL_STREAM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Prepare font and render composition
+        run: |
+          mkdir -p projects/four-ai-tools/render/assets/fonts projects/four-ai-tools/render/out
+          FONT_TGZ="$(npm pack @fontsource/noto-naskh-arabic@5.3.0 --pack-destination "$RUNNER_TEMP" --silent)"
+          mkdir -p "$RUNNER_TEMP/noto-font"
+          tar -xzf "$RUNNER_TEMP/$FONT_TGZ" -C "$RUNNER_TEMP/noto-font"
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-400-normal.woff2" projects/four-ai-tools/render/assets/fonts/
+          cp "$RUNNER_TEMP/noto-font/package/files/noto-naskh-arabic-arabic-700-normal.woff2" projects/four-ai-tools/render/assets/fonts/
+          curl -fsSL https://raw.githubusercontent.com/notofonts/arabic/f1ba474be91d6a5d2cfcc4374bb03cc5f1011088/OFL.txt -o projects/four-ai-tools/render/assets/fonts/OFL.txt
+          cp projects/four-ai-tools/index.html projects/four-ai-tools/render/index.html
+          cd projects/four-ai-tools/render
+          npx --yes --package=hyperframes@0.10.29 hyperframes --version
+          npx --yes --package=hyperframes@0.10.29 hyperframes browser ensure
+          npx --yes --package=hyperframes@0.10.29 hyperframes check --json
+          npx --yes --package=hyperframes@0.10.29 hyperframes render --output out/visual.mp4
+      - name: Generate Arabic narration
+        run: |
+          python -m pip install --disable-pip-version-check edge-tts==7.2.7
+          python - <<'PY'
+          import asyncio, subprocess, sys, urllib.request
+          text = """لو يومك يضيع بين ملفات لا تنتهي، إيميلات متراكمة، وتصاميم تأخذ ساعات... هذه الأربع أدوات ستغير قواعد اللعبة. أولا: NotebookLM. ارم له عشرات الملفات والمصادر، وفي ثوان يعطيك الخلاصة الدقيقة مع المصادر. ثانيا: Claude. بدل أن تحدق في صفحة فارغة، يكتب لك إيميلات ومقالات بأسلوب بشري متقن في لحظات. ثالثا: Midjourney. حول أي وصف نصي بسيط في خيالك إلى صورة إعلانية مذهلة جاهزة للنشر. ورابعا: Notion AI. يرتب فوضى مهامك ومواعيدك تلقائيا... والنتيجة؟ أكثر من 10 ساعات توفرها كل أسبوع لحياتك وشغلك."""
+          output = "projects/four-ai-tools/render/out/narration.wav"
+          async def edge():
+              import edge_tts
+              await edge_tts.Communicate(text, "ar-SA-HamedNeural", rate="+8%").save("projects/four-ai-tools/render/out/narration.mp3")
+          try:
+              asyncio.run(edge())
+              subprocess.run(["ffmpeg","-y","-i","projects/four-ai-tools/render/out/narration.mp3","-ar","22050","-ac","1",output],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              print("Narration provider: Edge TTS ar-SA-HamedNeural")
+          except Exception as exc:
+              print(f"Edge TTS unavailable ({type(exc).__name__}: {exc}); switching to offline Piper Arabic voice.", file=sys.stderr)
+              subprocess.run([sys.executable,"-m","pip","install","--disable-pip-version-check","piper-tts==1.3.0"],check=True)
+              model="projects/four-ai-tools/render/out/ar_JO-kareem-medium.onnx"
+              config=model+".json"
+              base="https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/"
+              urllib.request.urlretrieve(base+"ar_JO-kareem-medium.onnx",model)
+              urllib.request.urlretrieve(base+"ar_JO-kareem-medium.onnx.json",config)
+              subprocess.run(["piper","--model",model,"--output_file",output],input=text,text=True,check=True)
+              print("Narration provider: Piper ar_JO-kareem-medium (offline inference)")
+          PY
+      - name: Create original score and mux final audio
+        run: |
+          python - <<'PY'
+          import math, struct, wave
+          rate=48000
+          with wave.open("projects/four-ai-tools/render/out/score.wav","wb") as f:
+              f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate)
+              buf=[]
+              for i in range(rate*60):
+                  t=i/rate; b=t%0.5
+                  v=.055*math.sin(2*math.pi*(76-22*b)*b)*math.exp(-16*b)+.018*math.sin(2*math.pi*110*t)+.012*math.sin(2*math.pi*165*t)
+                  buf.append(struct.pack("<h",int(max(-1,min(1,v))*32767)))
+                  if len(buf)>=4096: f.writeframesraw(b"".join(buf)); buf=[]
+              if buf: f.writeframesraw(b"".join(buf))
+          PY
+          ffmpeg -y -i projects/four-ai-tools/render/out/narration.wav -i projects/four-ai-tools/render/out/score.wav -filter_complex "[0:a]aresample=48000,apad=pad_dur=60,atrim=0:60[vo];[1:a]volume=0.38[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.92[a]" -map "[a]" -c:a aac -b:a 192k -ar 48000 projects/four-ai-tools/render/out/audio.m4a
+          ffmpeg -y -i projects/four-ai-tools/render/out/visual.mp4 -i projects/four-ai-tools/render/out/audio.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a copy -t 60 -movflags +faststart projects/four-ai-tools/render/out/four-ai-tools-final.mp4
+      - name: Verify final MP4 and capture review frames
+        working-directory: projects/four-ai-tools/render
+        run: |
+          test -s out/four-ai-tools-final.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels -show_entries format=duration -of json out/four-ai-tools-final.mp4 > out/probe.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const d=JSON.parse(fs.readFileSync('out/probe.json','utf8'));
+          const v=d.streams.find(x=>x.codec_type==='video'),a=d.streams.find(x=>x.codec_type==='audio'),t=Number(d.format.duration);
+          if(!v||v.codec_name!=='h264'||v.width!==1080||v.height!==1920||!String(v.avg_frame_rate).startsWith('30/'))throw Error('Invalid video stream');
+          if(!a||a.codec_name!=='aac'||Number(a.sample_rate)!==48000)throw Error('AAC 48kHz audio missing');
+          if(t<59.7||t>60.3)throw Error('Duration is '+t);
+          console.log(JSON.stringify({video:v,audio:a,duration:t},null,2));
+          NODE
+          for t in 2 6 10 16 22 28 34 40 46 50 56 59; do ffmpeg -y -ss "$t" -i out/four-ai-tools-final.mp4 -frames:v 1 "out/review-$t.png"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-ai-tools-60s-final
+          path: |
+            projects/four-ai-tools/render/out/four-ai-tools-final.mp4
+            projects/four-ai-tools/render/out/probe.json
+            projects/four-ai-tools/render/out/review-*.png
+            projects/four-ai-tools/render/out/narration.mp3
+            projects/four-ai-tools/render/out/narration.wav
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,21 @@
+{
+ "id":"four-ai-tools-weekly","title":"4 أدوات ذكاء اصطناعي تختصر عليك 10 ساعات أسبوعيا","language":"ar","direction":"rtl","platform":"reel","durationMs":60000,
+ "frame":{"width":1080,"height":1920,"fps":30},
+ "style":{"palette":["#080b18","#8b5cf6","#35d8ff","#f5f2ff","#ffca70"],"font":"Noto Naskh Arabic","visualMode":"neon kinetic explainer"},
+ "scenes":[
+ {"id":"hook","startMs":0,"endMs":7000,"beats":["jitter","stacked-slam","shutter-snap","freeze-frame","dot-expand","shockwave"]},
+ {"id":"notebooklm","startMs":7000,"endMs":20000,"beats":["suck-in","word-pop","line-to-shape","highlighter-swipe","checkmark"]},
+ {"id":"claude","startMs":20000,"endMs":33000,"beats":["whip-pan","path-follow","spark-burst","scramble-decode","send-zoom-out"]},
+ {"id":"midjourney","startMs":33000,"endMs":46000,"beats":["zoom-through-text","stroke-draw","hit-stop","particle-assemble","glow-pulse","parallax-drift"]},
+ {"id":"notion","startMs":46000,"endMs":54000,"beats":["clock-wipe","orbit","counter-roll","growth-trim-path","confetti-burst"]},
+ {"id":"cta","startMs":54000,"endMs":60000,"beats":["z-depth-push-in","light-sweep","dip-to-black"]}],
+ "narration":{"voice":"ar-SA-HamedNeural","text":"لو يومك يضيع بين ملفات لا تنتهي، إيميلات متراكمة، وتصاميم تأخذ ساعات... هذه الأربع أدوات ستغير قواعد اللعبة. أولا: NotebookLM. ارم له عشرات الملفات والمصادر، وفي ثوان يعطيك الخلاصة الدقيقة مع المصادر. ثانيا: Claude. بدل أن تحدق في صفحة فارغة، يكتب لك إيميلات ومقالات بأسلوب بشري متقن في لحظات. ثالثا: Midjourney. حول أي وصف نصي بسيط في خيالك إلى صورة إعلانية مذهلة جاهزة للنشر. ورابعا: Notion AI. يرتب فوضى مهامك ومواعيدك تلقائيا... والنتيجة؟ أكثر من 10 ساعات توفرها كل أسبوع لحياتك وشغلك."},
+ "subtitles":{"burnedIn":true,"diacritics":false,"position":"bottom-safe-area","fontSize":34,"cues":[
+ {"startMs":0,"endMs":7000,"text":"هل يضيع يومك بين الملفات والإيميلات؟"},
+ {"startMs":7000,"endMs":20000,"text":"NotebookLM — لخلاصة دقيقة مع المصادر"},
+ {"startMs":20000,"endMs":33000,"text":"Claude — يكتب لك بدل الصفحة الفارغة"},
+ {"startMs":33000,"endMs":46000,"text":"Midjourney — من وصف بسيط إلى صورة مذهلة"},
+ {"startMs":46000,"endMs":54000,"text":"Notion AI — يرتب مهامك ومواعيدك"},
+ {"startMs":54000,"endMs":60000,"text":"10+ ساعات أسبوعيا — احفظ الفيديو وجربها اليوم"}]},
+ "audio":{"source":"edge-tts","voice":"ar-SA-HamedNeural","format":"AAC 48kHz"}
+}
