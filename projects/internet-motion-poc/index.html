@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=1920, initial-scale=1">
+<title>رحلة الطلب عبر الإنترنت — Motion System POC</title>
+<style>
+@font-face{font-family:NotoNaskhArabic;src:url("../../assets/fonts/NotoNaskhArabic-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:NotoNaskhArabic;src:url("../../assets/fonts/NotoNaskhArabic-Bold.ttf") format("truetype");font-weight:700}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#07111d;color:#f5f8fb;font-family:NotoNaskhArabic,serif}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse at 52% 47%,rgba(12,108,128,.25),transparent 55%),linear-gradient(135deg,#07111d,#10263a 56%,#07111d)}
+.grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(rgba(120,190,220,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(120,190,220,.25) 1px,transparent 1px);background-size:72px 72px}
+.eyebrow{position:absolute;top:100px;right:150px;font-size:28px;color:#65d9e3;opacity:0}
+.headline{position:absolute;top:160px;right:150px;width:1120px;font-size:76px;line-height:1.4;font-weight:700;opacity:0}
+.headline span{color:#69e1df}
+.stage{position:absolute;left:150px;right:150px;top:390px;height:390px;display:flex;align-items:center;justify-content:space-between;direction:ltr}
+.node{width:210px;height:250px;position:relative;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(70px) scale(.84)}
+.node svg{width:180px;height:180px;overflow:visible;filter:drop-shadow(0 16px 24px rgba(0,0,0,.3))}
+.node-label{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:28px;color:#d9e9ef;direction:rtl}
+.device svg .shell,.router svg .shell,.server svg .shell{fill:#102e43;stroke:#67dce5;stroke-width:6}
+.device svg .detail,.router svg .detail,.server svg .detail{fill:none;stroke:#8cecf0;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.device{margin-left:15px}.server{margin-right:15px}
+.route{position:absolute;left:250px;right:250px;top:565px;height:6px;background:rgba(110,190,205,.24);border-radius:10px}
+.route:after{content:"";position:absolute;left:0;right:0;top:-5px;height:16px;background:linear-gradient(90deg,transparent,#67e4e7,transparent);filter:blur(8px);opacity:.55}
+.packet{position:absolute;top:550px;left:270px;width:28px;height:28px;border-radius:8px;background:#ffd27b;box-shadow:0 0 28px rgba(255,210,123,.8);opacity:0}
+.response-packet{background:#75f0d0;box-shadow:0 0 28px rgba(117,240,208,.8)}
+.action{position:absolute;right:350px;bottom:220px;padding:18px 52px;border-radius:18px;background:#0b9aa7;font-size:32px;box-shadow:0 16px 40px rgba(0,180,200,.22);opacity:0}
+.cursor{position:absolute;left:180px;top:600px;width:70px;height:100px;opacity:0;z-index:8}
+.click-ring{position:absolute;right:410px;bottom:205px;width:112px;height:112px;border:5px solid #ffd27b;border-radius:50%;opacity:0;transform:scale(.45)}
+.result{position:absolute;top:270px;left:250px;padding:20px 34px;border:1px solid rgba(111,232,212,.5);background:rgba(12,74,74,.4);border-radius:18px;font-size:30px;opacity:0}
+.subtitle{position:absolute;left:220px;right:220px;bottom:60px;min-height:76px;padding:10px 24px;text-align:center;font-size:32px;line-height:1.5;background:rgba(2,9,17,.86);border:1px solid rgba(145,190,210,.25);border-radius:16px;opacity:0}
+.meta{position:absolute;left:150px;top:112px;direction:ltr;font:20px Arial;color:#89a8bb}
+</style></head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-width="1920" data-height="1080" data-duration="10">
+<div class="grid"></div><div class="eyebrow" id="eyebrow">رحلة البيانات — من جهازك إلى الخادم</div>
+<div class="headline" id="headline">كيف يصل طلبك إلى <span>الخادم</span><br>ثم تعود الصفحة إليك؟</div>
+<div class="meta">MOTION TIMELINE · SVG ICONS · RTL</div>
+<div class="stage">
+ <div class="node device" id="device"><svg viewBox="0 0 180 180"><rect class="shell" x="35" y="10" width="110" height="160" rx="22"/><path class="detail" d="M58 35h64M58 55h64M75 145h30"/></svg><div class="node-label">جهازك</div></div>
+ <div class="node router" id="router"><svg viewBox="0 0 180 180"><rect class="shell" x="18" y="70" width="144" height="72" rx="18"/><path class="detail" d="M52 70V38M128 70V38M40 112h12M72 112h12M104 112h12M136 112h5"/></svg><div class="node-label">الموجه</div></div>
+ <div class="node server" id="server"><svg viewBox="0 0 180 180"><rect class="shell" x="25" y="12" width="130" height="155" rx="18"/><rect class="shell" x="42" y="28" width="96" height="34" rx="8"/><rect class="shell" x="42" y="73" width="96" height="34" rx="8"/><rect class="shell" x="42" y="118" width="96" height="34" rx="8"/><path class="detail" d="M58 45h34M58 90h34M58 135h34"/></svg><div class="node-label">الخادم</div></div>
+</div>
+<div class="route"></div><div class="packet" id="request-packet"></div><div class="packet response-packet" id="response-packet"></div>
+<div class="action" id="continue-button">فتح الصفحة</div><div class="click-ring" id="click-ring"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 80 110"><path d="M7 4L7 85L27 65L43 103L59 96L43 57L74 55Z" fill="#fff" stroke="#061321" stroke-width="6" stroke-linejoin="round"/></svg>
+<div class="result" id="result">وصلت الاستجابة ✓</div><div class="subtitle" id="subtitle" dir="rtl" lang="ar"></div>
+</div>
+<script src="timeline-data.js"></script><script src="../../engine/motion/motion-timeline.js"></script><script src="../../engine/subtitles/subtitle-track.js"></script>
+<script>
+(()=>{const data=window.__MOTION_PROJECT;const byId=id=>document.getElementById(id);let now=0;
+function seek(seconds){now=Math.max(0,Math.min(10,seconds));const s=window.ArabicMotionTimeline.stateAt(data,now*1000);
+byId("eyebrow").style.opacity=String(Math.min(1,now/.6));
+byId("headline").style.opacity=String(s.title);byId("headline").style.transform="translateY("+Math.round(54*(1-s.title))+"px)";
+for(const [id,p] of [["device",s.device],["router",s.router],["server",s.server]]){const el=byId(id);el.style.opacity=String(p);el.style.transform="translateY("+Math.round(70*(1-p))+"px) scale("+(0.84+.16*p)+")";}
+const request=byId("request-packet");request.style.opacity=String(now>=1.8&&now<3.9?1:0);request.style.transform="translateX("+Math.round(1370*s.request)+"px)";
+const response=byId("response-packet");response.style.opacity=String(now>=5.5&&now<7.6?1:0);response.style.transform="translateX("+Math.round(1370*(1-s.response))+"px)";
+const cursor=byId("cursor");cursor.style.opacity=String(now>=6.5&&now<8.3?1:0);cursor.style.transform="translate("+Math.round(1120*s.cursor)+"px, "+Math.round(90*s.cursor)+"px)";
+byId("continue-button").style.opacity=String(now>=6.5?1:0);byId("continue-button").style.transform=s.click?"scale(.94)":"scale(1)";
+byId("click-ring").style.opacity=s.click?"1":"0";byId("click-ring").style.transform=s.click?"scale(1)":"scale(.45)";
+byId("result").style.opacity=String(s.result);byId("result").style.transform="translateY("+Math.round(28*(1-s.result))+"px)";
+window.ArabicMotionSubtitles.apply(data.subtitleCues,now*1000,byId("subtitle"));
+}
+window.__timelines=window.__timelines||{};window.__timelines.root={play(){},pause(){},seek,time(){return now},duration(){return 10},isActive(){return false}};seek(0);})();
+</script></body></html>
