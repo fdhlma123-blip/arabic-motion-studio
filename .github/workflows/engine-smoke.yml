@@ -80,6 +80,8 @@ jobs:
           grep -v '^#' out/repeat.framemd5 > out/repeat-hashes.txt
           diff -u out/first-hashes.txt out/repeat-hashes.txt
           echo "Frame hashes match across two independent renders." > out/reproducibility.txt
+          cat out/performance.txt
+          cat out/reproducibility.txt
 
       - name: Verify MP4 metadata and audio
         working-directory: projects/arabic-rtl-poc
