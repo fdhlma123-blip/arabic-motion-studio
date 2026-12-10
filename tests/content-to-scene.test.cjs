@@ -1,0 +1,9 @@
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const compiler=require("../engine/motion/content-to-scene.js");
+const content=JSON.parse(fs.readFileSync(path.join(__dirname,"../projects/internet-journey/content.json"),"utf8"));
+test("authored Arabic explainer content validates",()=>assert.deepEqual(compiler.validateContent(content),[]));
+test("compiler deterministically emits five scenes, narration, captions and visual beats",()=>{const a=compiler.compile(content),b=compiler.compile(content);assert.deepEqual(a,b);assert.equal(a.scenes.length,5);assert.equal(a.narrationBeats.length,5);assert.equal(a.subtitleCues.length,5);assert.equal(a.visualBeats.length,13);assert.equal(a.durationMs,30000);assert.equal(a.transitions.length,4);assert.ok(a.subtitleCues.every((cue,i)=>i===0||cue.startMs>=a.subtitleCues[i-1].endMs));});
+test("narration may be diacritized while captions may not",()=>{const c=structuredClone(content);c.beats[0].narration="إِنَّ الرِّحْلَةَ تَبْدَأُ";assert.deepEqual(compiler.validateContent(c),[]);c.beats[0].subtitle="الرِّحْلة تبدأ";assert.ok(compiler.validateContent(c).some(e=>e.includes("diacritics")));});
+test("invalid intervals and missing visual actions are rejected",()=>{const c=structuredClone(content);c.beats[1].endMs=4000;c.beats[2].visuals[0].action="";const e=compiler.validateContent(c);assert.ok(e.some(x=>x.includes("invalid interval")));assert.ok(e.some(x=>x.includes("action is required")));});
+test("visual timing must remain inside its narration beat",()=>{const c=structuredClone(content);c.beats[0].visuals[0].endMs=7000;assert.ok(compiler.validateContent(c).some(e=>e.includes("interval must fit")));});
+test("compiler refuses gaps too small for requested transition overlap",()=>{const c=structuredClone(content);c.beats[1].startMs=6000;assert.throws(()=>compiler.compile(c,{transitionOverlapMs:1000}),/transition overlap does not fit/);});

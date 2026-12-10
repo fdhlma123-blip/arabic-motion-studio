@@ -28,7 +28,7 @@ Brief → creative direction → script → storyboard → scene/timeline data �
 - Keep lockfiles and record exact browser and FFmpeg versions.
 
 ## Current render evidence
-The 10-second internet request journey in `projects/internet-motion-poc/` is the only visually inspected motion render. The new multi-scene fixture in `projects/scene-system-poc/` currently validates the scene model but is not yet rendered.
+The 10-second internet request journey in `projects/internet-motion-poc/` and the 18-second multi-scene fixture in `projects/scene-system-poc/` have both been rendered and visually inspected. See `docs/PHASE4_RESULTS.md` and `docs/PHASE5_RENDER_POC.md`. The Phase 6 compiler emits a scene manifest and beat-level narration/caption/visual-event records; it is not yet a fully dynamic renderer.
 
 ## Engine selection gate
 See `docs/ENGINE_EVALUATION.md` and `docs/ENGINE_DECISION.md`. HyperFrames remains provisional until all required gates pass.

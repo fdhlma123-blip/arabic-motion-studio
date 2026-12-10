@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "1.0",
+  "id": "internet-journey-arabic-explainer",
+  "durationMs": 30000,
+  "title": "كيف تصل الصفحة من الخادم إلى هاتفك؟",
+  "language": "ar",
+  "direction": "rtl",
+  "frame": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "narrationAsset": "voice.wav",
+  "beats": [
+    {
+      "id": "hook",
+      "startMs": 0,
+      "endMs": 6000,
+      "template": "hero-statement",
+      "profile": "editorial-ink",
+      "transition": "crossfade",
+      "narration": "عندما تضغط على رابط، تبدأ رحلة سريعة لا تراها بعينك. خلال لحظات، يغادر طلبك جهازك ليبحث عن الصفحة المطلوبة.",
+      "subtitle": "تبدأ الرحلة بلمسة واحدة على الرابط.",
+      "visuals": [
+        {
+          "target": "link-card",
+          "action": "reveal-and-pulse",
+          "label": "طلب جديد"
+        },
+        {
+          "target": "cursor",
+          "action": "tap-link"
+        }
+      ]
+    },
+    {
+      "id": "device-network",
+      "startMs": 5500,
+      "endMs": 13000,
+      "template": "process-route",
+      "profile": "signal-blueprint",
+      "transition": "push",
+      "narration": "يرسل الهاتف الطلب عبر شبكة الاتصال إلى الموجه، ثم يعبر شبكات متعددة حتى يصل إلى الخادم الذي يستضيف الموقع.",
+      "subtitle": "من الهاتف يعبر الطلب الموجه والشبكات.",
+      "visuals": [
+        {
+          "target": "phone",
+          "action": "emit-data-packet"
+        },
+        {
+          "target": "router",
+          "action": "route-packet"
+        },
+        {
+          "target": "network-nodes",
+          "action": "light-in-sequence"
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "startMs": 12500,
+      "endMs": 19500,
+      "template": "concept-metaphor",
+      "profile": "signal-blueprint",
+      "transition": "crossfade",
+      "narration": "يستقبل الخادم الطلب، ويحدد الصفحة والملفات اللازمة، ثم يجهز استجابة تحمل البيانات التي يحتاجها المتصفح.",
+      "subtitle": "الخادم يعالج الطلب ويجهز الاستجابة.",
+      "visuals": [
+        {
+          "target": "server-rack",
+          "action": "receive-request-and-pulse"
+        },
+        {
+          "target": "document-stack",
+          "action": "assemble-page-assets"
+        },
+        {
+          "target": "response-packet",
+          "action": "launch-return-path"
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "startMs": 19000,
+      "endMs": 25500,
+      "template": "interface-demo",
+      "profile": "warm-product",
+      "transition": "push",
+      "narration": "تعود البيانات إلى جهازك، ويبدأ المتصفح في ترتيب النصوص والصور والملفات، ثم يرسم الصفحة أمامك.",
+      "subtitle": "تعود البيانات ويرسم المتصفح الصفحة.",
+      "visuals": [
+        {
+          "target": "return-packet",
+          "action": "travel-to-device"
+        },
+        {
+          "target": "browser-window",
+          "action": "assemble-interface"
+        },
+        {
+          "target": "image-and-text",
+          "action": "stagger-render"
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "startMs": 25000,
+      "endMs": 30000,
+      "template": "hero-statement",
+      "profile": "editorial-ink",
+      "narration": "لهذا تبدو العملية فورية، رغم أن وراءها أجهزة وشبكات وخوادم تعمل معاً في أجزاء من الثانية.",
+      "subtitle": "رحلة معقدة تحدث في أجزاء من الثانية.",
+      "visuals": [
+        {
+          "target": "full-page",
+          "action": "resolve-and-hold"
+        },
+        {
+          "target": "latency-line",
+          "action": "draw-fast-timeline"
+        }
+      ]
+    }
+  ]
+}
