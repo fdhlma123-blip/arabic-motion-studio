@@ -10,8 +10,8 @@
 - Node tests for scene schema, transition bounds, deterministic seeking, template/profile references, and subtitle diacritic policy.
 - CI renders both the original Phase 4 scene and the new multi-scene fixture, then captures review frames.
 
-## Validation boundary
-The new multi-scene composition must pass the Phase 5 render workflow and visual inspection before it is considered an accepted MP4 proof. The CI fixture is silent by design.
+## Validation
+The 18-second multi-scene composition passed the Phase 5 render workflow and visual inspection. See [multi-scene render evidence](PHASE5_RENDER_POC.md). The output is H.264 1920×1080 at 30fps and 18 seconds.
 
 ## Not claimed complete
 - No real Arabic narration has been synchronized against the multi-scene fixture.
@@ -19,4 +19,4 @@ The new multi-scene composition must pass the Phase 5 render workflow and visual
 - HyperFrames remains provisional pending the full resolved dependency/license audit and longer performance tests.
 
 ## Next acceptance gate
-Verify the 18-second MP4 and its transition frames, then build a reusable content-to-scene adapter and test a longer authored explainer with real Arabic narration.
+Build a reusable content-to-scene adapter and test a longer authored explainer with real Arabic narration. Continue the dependency-license audit and long-render performance benchmarks.
