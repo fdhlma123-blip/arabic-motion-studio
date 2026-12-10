@@ -10,11 +10,12 @@ const ICONS={
  "document-stack":'<path d="M25 12h43l12 12v60H25zM68 12v14h12M17 24v64h53M35 42h34M35 55h34M35 68h24"/>',
  "link-card":'<rect x="12" y="24" width="76" height="52" rx="9"/><path d="M28 42h44M28 57h28"/>',
  "image-and-text":'<rect x="12" y="14" width="76" height="72" rx="6"/><rect x="21" y="24" width="28" height="24" rx="3"/><path d="M57 28h21M57 38h21M21 59h57M21 70h42"/>',
- "latency-line":'<path d="M10 72h80M16 60l18-22 17 12 18-32 15 8"/>'
+ "latency-line":'<path d="M10 72h80M16 60l18-22 17 12 18-32 15 8"/>',
+ "full-page":'<rect x="15" y="8" width="70" height="84" rx="7"/><path d="M15 28h70M27 20h3m10 0h3m10 0h3M27 42h46M27 55h46M27 68h30M27 80h40"/>'
 };
 function iconSvg(target,label="") {
  const key=ICONS[target]?target:target==="phone"?"phone":target.includes("server")?"server-rack":target.includes("router")?"router":target.includes("browser")?"browser-window":target.includes("packet")?"data-packet":target.includes("network")?"network-nodes":target.includes("document")?"document-stack":target.includes("cursor")?"cursor":target.includes("link")?"link-card":target.includes("image")?"image-and-text":target.includes("latency")?"latency-line":null;
- if(!key)return '<svg class="semantic-icon unknown" viewBox="0 0 100 100" role="img" aria-label="'+String(label).replace(/[&<>"]/g,"")+'"><circle cx="50" cy="50" r="35"/><path d="M50 30v25m0 12v3"/></svg>';
+ if(!key)return '<svg class="semantic-icon unknown" viewBox="0 0 100 100" role="img" aria-label="'+String(label).replace(/[&<>"]/g,"")+'" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="35"/><path d="M50 30v25m0 12v3"/></svg>';
  return '<svg class="semantic-icon" viewBox="0 0 100 100" role="img" aria-label="'+String(label||key).replace(/[&<>"]/g,"")+'" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+ICONS[key]+'</svg>';
 }
 module.exports={iconSvg,ICONS};
