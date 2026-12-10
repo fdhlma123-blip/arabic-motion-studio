@@ -15,8 +15,9 @@ on:
       - ".github/workflows/motion-scene-smoke.yml"
       - "engine/motion/**"
       - "projects/internet-motion-poc/**"
+      - "projects/scene-system-poc/**"
       - "scripts/validate_motion_timeline.py"
-      - "tests/motion-timeline.test.cjs"
+      - "tests/*.test.cjs"
       - "tests/test_motion_timeline.py"
   workflow_dispatch:
 permissions:
