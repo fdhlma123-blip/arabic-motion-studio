@@ -106,7 +106,7 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#101522
   if(interaction){
    const t=interaction.localMs;reveal("demo-window",Math.min(1,t/950),60);
    const cursor=byId("demo-cursor"),p=Math.max(0,Math.min(1,(t-1450)/2300));
-   cursor.style.opacity=String(t>=1450&&t<4300?1:0);cursor.style.transform="translate("+Math.round(-480*p)+"px, "+Math.round(100*p)+"px)";
+   cursor.style.opacity=String(t>=1450&&t<4300?1:0);cursor.style.transform="translate("+Math.round(-427*p)+"px, "+Math.round(168*p)+"px)";
    const clicked=t>=3800&&t<4400;byId("demo-button").style.transform=clicked?"scale(.94)":"scale(1)";
    byId("demo-ring").style.opacity=clicked?"1":"0";byId("demo-ring").style.transform=clicked?"scale(1)":"scale(.3)";
   }
