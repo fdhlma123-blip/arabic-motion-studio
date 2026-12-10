@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "id": "scene-system-visual-language-poc",
+  "durationMs": 18000,
+  "scenes": [
+    {"id":"opening","template":"hero-statement","profile":"editorial-ink","startMs":0,"endMs":4200},
+    {"id":"journey","template":"process-route","profile":"signal-blueprint","startMs":3600,"endMs":10800},
+    {"id":"interaction","template":"interface-demo","profile":"warm-product","startMs":10200,"endMs":18000}
+  ],
+  "transitions": [
+    {"id":"opening-to-journey","from":"opening","to":"journey","type":"crossfade","startMs":3600,"endMs":4200},
+    {"id":"journey-to-interaction","from":"journey","to":"interaction","type":"push","startMs":10200,"endMs":10800}
+  ]
+}

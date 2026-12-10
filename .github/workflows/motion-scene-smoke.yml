@@ -1,13 +1,14 @@
 name: Motion Scene System Smoke Test
 on:
   push:
-    branches: ["phase-4/scene-motion-system"]
+    branches: ["phase-5/reusable-scene-system"]
     paths:
       - ".github/workflows/motion-scene-smoke.yml"
       - "engine/motion/**"
       - "projects/internet-motion-poc/**"
+      - "projects/scene-system-poc/**"
       - "scripts/validate_motion_timeline.py"
-      - "tests/motion-timeline.test.cjs"
+      - "tests/*.test.cjs"
       - "tests/test_motion_timeline.py"
   pull_request:
     paths:
@@ -47,7 +48,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_motion_timeline.py" -v
           python scripts/validate_motion_timeline.py projects/internet-motion-poc/timeline.json
-          node --test tests/motion-timeline.test.cjs
+          node --test tests/*.test.cjs
       - name: Prepare local fonts
         run: |
           FONT_TGZ="$(npm pack @fontsource/noto-naskh-arabic@5.3.0 --pack-destination "$RUNNER_TEMP" --silent)"
