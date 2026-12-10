@@ -15,7 +15,7 @@ def main():
     failures=[]
     if stream.get("codec_name")!="pcm_s16le": failures.append("voice must be PCM signed 16-bit WAV")
     if stream.get("sample_rate")!="48000": failures.append("voice sample rate must be 48000 Hz")
-    if stream.get("channels") not in ("1","2"): failures.append("voice must be mono or stereo")
+    if stream.get("channels") not in (1,2): failures.append("voice must be mono or stereo")
     if abs(duration-expected)>0.25: failures.append("voice duration differs from project by more than 250ms")
     if failures:
         print("VOICE WAV VALIDATION: FAILED"); print("\n".join("- "+x for x in failures)); raise SystemExit(1)
