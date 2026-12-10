@@ -78,7 +78,7 @@ jobs:
           ffmpeg -v error -i out/arabic-rtl-poc-repeat.mp4 -map 0:v -f framemd5 out/repeat.framemd5
           grep -v '^#' out/first.framemd5 > out/first-hashes.txt
           grep -v '^#' out/repeat.framemd5 > out/repeat-hashes.txt
-          ffmpeg -v error -i out/arabic-rtl-poc.mp4 -i out/arabic-rtl-poc-repeat.mp4 -lavfi ssim -f null - 2> out/ssim.log
+          ffmpeg -i out/arabic-rtl-poc.mp4 -i out/arabic-rtl-poc-repeat.mp4 -lavfi ssim -f null - 2> out/ssim.log
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const log = fs.readFileSync('out/ssim.log', 'utf8');
