@@ -7,3 +7,5 @@ test("HTML adapter emits RTL layers, action labels, captions and deterministic s
 test("unknown visual actions are rejected, not silently dropped",()=>{const bad=structuredClone(project);bad.visualBeats[0].action="magic-unverified";assert.ok(adapter.validate(bad).some(e=>e.includes("unsupported action")));assert.throws(()=>adapter.renderHtml(bad),/unsupported action/);});
 test("out-of-range visual timing is rejected",()=>{const bad=structuredClone(project);bad.visualBeats[0].endMs=bad.durationMs+1;assert.ok(adapter.validate(bad).some(e=>e.includes("invalid interval")));});
 test("adapter output is deterministic",()=>assert.equal(adapter.renderHtml(project),adapter.renderHtml(project)));
+
+test("semantic SVGs are embedded for phone, router, server, browser and data targets",()=>{const html=adapter.renderHtml(project);for(const marker of ['aria-label="phone"','aria-label="router"','aria-label="server-rack"','aria-label="browser-window"','aria-label="data-packet"'])assert.ok(html.includes(marker), "missing "+marker);assert.match(html,/class="semantic-icon"/);});
