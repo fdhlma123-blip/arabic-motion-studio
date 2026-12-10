@@ -42,22 +42,9 @@
     .subtitle { position:absolute; bottom:68px; left:220px; right:220px; text-align:center; font-size:34px; line-height:1.5; color:#f2f5fa; background:rgba(3,10,20,.72); border:1px solid rgba(145,190,210,.24); border-radius:18px; padding:12px 28px; }
     .meta { position:absolute; top:130px; left:180px; direction:ltr; font:28px/1.4 Arial,sans-serif; color:#90a9bc; }
     .clip { opacity:1; }
-    .headline { animation:headline-in 1s cubic-bezier(.2,.8,.2,1) both; }
-    .eyebrow { animation:fade-in .7s ease-out both; }
-    .server { animation:server-in .8s cubic-bezier(.2,.9,.2,1) .7s both; }
-    .packet.one { animation:packet-flow 1.8s ease-in-out 1.5s 2 both; }
-    .packet.two { animation:packet-flow 1.8s ease-in-out 1.9s 2 both; }
-    .cursor { animation:cursor-click 2.5s cubic-bezier(.2,.8,.2,1) 2.4s both; }
-    .click-ring { animation:ring 1s ease-out 4.35s both; }
-    .button { animation:button-glow .8s ease-in-out 4.4s 2 alternate both; }
-    .subtitle { animation:fade-in .6s ease-out .25s both; }
-    @keyframes headline-in { from {opacity:0; transform:translateY(65px) scale(.98)} to {opacity:1; transform:translateY(0) scale(1)} }
-    @keyframes fade-in { from {opacity:0} to {opacity:1} }
-    @keyframes server-in { from {opacity:0; transform:translateY(55px) scale(.82)} to {opacity:1; transform:translateY(0) scale(1)} }
-    @keyframes packet-flow { 0% {transform:translateX(0) scale(.7);opacity:0} 15% {opacity:1} 85% {opacity:1} 100% {transform:translateX(360px) scale(1.05);opacity:0} }
-    @keyframes cursor-click { 0% {transform:translate(0,0)} 58% {transform:translate(750px,20px)} 68% {transform:translate(750px,20px) scale(.88)} 78% {transform:translate(750px,20px) scale(1)} 100% {transform:translate(750px,20px)} }
-    @keyframes ring { 0% {transform:scale(.45);opacity:.9} 100% {transform:scale(1.7);opacity:0} }
-    @keyframes button-glow { from {box-shadow:0 16px 45px rgba(0,190,205,.22)} to {box-shadow:0 16px 80px rgba(0,220,230,.72)} }
+    .headline, .eyebrow, .server, .packet, .cursor, .click-ring, .subtitle { opacity:0; }
+    .click-ring { transform:scale(.45); }
+    .button { box-shadow:0 16px 45px rgba(0,190,205,.22); }
   </style>
 </head>
 <body>
@@ -68,7 +55,7 @@
       من جهازك إلى <span class="accent">الخادم</span><br>في أجزاء من الثانية
     </div>
     <div class="network clip" id="network" data-start="0" data-duration="6" data-track-index="2">
-      <svg class="server" viewBox="0 0 220 260" role="img" aria-label="أيقونة خادم">
+      <svg class="server" id="server-graphic" viewBox="0 0 220 260" role="img" aria-label="أيقونة خادم">
         <rect class="server-shell" x="20" y="10" width="180" height="240" rx="24"/>
         <rect class="server-shell" x="42" y="34" width="136" height="55" rx="12"/>
         <rect class="server-shell" x="42" y="104" width="136" height="55" rx="12"/>
@@ -76,7 +63,7 @@
         <path class="server-line" d="M65 61h55M65 131h55M65 201h55"/>
         <circle cx="153" cy="61" r="8" fill="#71e4e8"/><circle cx="153" cy="131" r="8" fill="#71e4e8"/><circle cx="153" cy="201" r="8" fill="#71e4e8"/>
       </svg>
-      <div class="packet one"></div><div class="packet two"></div>
+      <div class="packet one" id="packet-one"></div><div class="packet two" id="packet-two"></div>
     </div>
     <div class="button clip" id="continue-button" data-start="0" data-duration="6" data-track-index="3">متابعة الطلب</div>
     <div class="click-ring clip" id="click-ring" data-start="0" data-duration="6" data-track-index="4"></div>
@@ -89,20 +76,59 @@
   </div>
   <script>
     (() => {
+      const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+      const easeOut = (p) => 1 - Math.pow(1 - clamp(p), 3);
+      const easeInOut = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const byId = (id) => document.getElementById(id);
       let currentTime = 0;
-      const seek = (seconds) => {
-        currentTime = Math.max(0, Math.min(6, seconds));
-        for (const animation of document.getAnimations()) {
-          try {
-            animation.pause();
-            animation.currentTime = currentTime * 1000;
-          } catch (_) {}
+
+      function updatePacket(id, start) {
+        const el = byId(id);
+        const local = currentTime - start;
+        if (local < 0 || local >= 3.6) {
+          el.style.opacity = "0";
+          el.style.transform = "translateX(0) scale(.7)";
+          return;
         }
-      };
+        const progress = (local % 1.8) / 1.8;
+        const opacity = progress < .15 ? progress / .15 : progress > .85 ? (1 - progress) / .15 : 1;
+        el.style.opacity = String(clamp(opacity));
+        el.style.transform = `translateX(${360 * progress}px) scale(${.7 + .35 * progress})`;
+      }
+
+      function seek(seconds) {
+        currentTime = clamp(seconds, 0, 6);
+        const title = easeOut(currentTime / 1);
+        byId("headline").style.opacity = String(title);
+        byId("headline").style.transform = `translateY(${65 * (1 - title)}px) scale(${.98 + .02 * title})`;
+
+        byId("eyebrow").style.opacity = String(clamp(currentTime / .7));
+        const server = easeOut((currentTime - .7) / .8);
+        byId("server-graphic").style.opacity = String(server);
+        byId("server-graphic").style.transform = `translateY(${55 * (1 - server)}px) scale(${.82 + .18 * server})`;
+
+        updatePacket("packet-one", 1.5);
+        updatePacket("packet-two", 1.9);
+
+        const cursorP = easeInOut((currentTime - 2.4) / 2.5);
+        const clickP = clamp((currentTime - 2.4) / 2.5);
+        const clickScale = clickP > .68 && clickP < .78 ? .88 : 1;
+        byId("cursor").style.opacity = String(clamp((currentTime - 2.4) / .15));
+        byId("cursor").style.transform = `translate(${750 * cursorP}px,${20 * cursorP}px) scale(${clickScale})`;
+
+        const ringP = clamp(currentTime - 4.35);
+        byId("click-ring").style.opacity = String(.9 * (1 - ringP));
+        byId("click-ring").style.transform = `scale(${.45 + 1.25 * ringP})`;
+
+        const pulse = currentTime < 4.4 ? 0 : (1 - Math.cos(2 * Math.PI * ((currentTime - 4.4) / .8))) / 2;
+        byId("continue-button").style.boxShadow = `0 16px ${45 + 35 * pulse}px rgba(0,220,230,${.22 + .5 * pulse})`;
+        byId("subtitle").style.opacity = String(clamp((currentTime - .25) / .6));
+      }
+
       window.__timelines = window.__timelines || {};
       window.__timelines.root = {
-        play() { for (const animation of document.getAnimations()) animation.play(); },
-        pause() { for (const animation of document.getAnimations()) animation.pause(); },
+        play() {},
+        pause() {},
         seek,
         time() { return currentTime; },
         duration() { return 6; },
